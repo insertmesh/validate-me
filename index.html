@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="vm-packed" content="1">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Validate me">
+<meta name="theme-color" content="#151315">
+<title>Validate me, bitch!</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="phone">
+  <div id="wall" class="screen"><div id="wallIn">
+    <div id="head"><div id="logo" class="ransom" role="heading" aria-label="Validate me, bitch!"></div><button id="snd" aria-pressed="true">SOUND<br>ON</button></div>
+    <div id="greet"><div class="paper"></div><div class="tape" style="left:-14px;top:-8px;transform:rotate(-35deg)"></div><span></span></div>
+    <div id="cards"></div>
+    <button id="add">+ NEW TRACK</button>
+    <button id="pics" class="hide">ADD PICTURES</button>
+    <div id="foot"></div>
+  </div></div>
+  <div id="detail" class="screen hide"></div>
+  <div id="form" class="screen hide"></div>
+  <div id="start" class="screen"><button class="btn" aria-label="Validate me, bitch!"></button></div>
+  <div id="gate" class="hide">
+    <div class="head"></div>
+    <form>
+      <input type="text" placeholder="code word" aria-label="code word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="submit">UNLOCK</button>
+      <button type="button" class="skip">SKIP</button>
+      <div class="msg" role="status"></div>
+    </form>
+  </div>
+  <div id="fxlay"></div>
+  <canvas id="frame" aria-hidden="true"></canvas>
+  <div id="twinks" aria-hidden="true"></div>
+  <canvas id="fx"></canvas>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
