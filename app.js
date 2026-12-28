@@ -155,33 +155,113 @@ function chord(t,root,dur,peak=.14,dest){
   [1,1.498,2,2.005].forEach((m,i)=>{const o=ac.createOscillator();o.type=i<3?'sawtooth':'square';o.frequency.value=root*m;o.detune.value=rnd(-8,8);o.connect(pre);o.start(t);o.stop(t+dur+.02)});
 }
 const ok=()=>ac&&soundOn;
+/* ---------- sound effects: no songs. Every scene has its own sound (SIG), hits and pops change each time ---------- */
+let fxOut=null; /* where a running effect goes, so a tap can cut it off */
+const R1=(a,b)=>a+Math.random()*(b-a);
+const seq=(n,gap,f)=>{for(let i=0;i<n;i++)f(i*gap,i)};
+const T=(t,d,w,a,b,p)=>tone(t,d,w,a,b,p,fxOut),N=(t,d,w,a,b,p,q)=>noise(t,d,w,a,b,p,q||1,fxOut);
+const FX={
+  /* impacts */
+  slam(t){N(t,.22,'lowpass',1400,120,.7);T(t,.32,'sine',R1(120,170),38,.7)},
+  boom(t){T(t,.9,'sine',R1(85,115),28,.8);N(t,.3,'lowpass',500,60,.4)},
+  crash(t){N(t,1.3,'highpass',R1(3500,5000),7500,.32);N(t,.12,'bandpass',2200,1200,.3);T(t,.18,'sine',150,45,.5)},
+  whip(t){N(t,.14,'bandpass',600,5200,.2,2);N(t+.14,.06,'highpass',2500,6500,.75);T(t+.14,.05,'triangle',1900,300,.3)},
+  boing(t){const f=R1(150,240);seq(5,.085,(d,i)=>T(t+d,.1,'triangle',f*(i%2?2.1:1.1),f*(i%2?1.1:2.1),.32*Math.pow(.78,i)))},
+  gong(t){[1,2.76,4.1,5.4].forEach((m,i)=>T(t,1.7-i*.3,'sine',98*m,96*m,.32/(i+1)));N(t,.09,'lowpass',900,300,.3)},
+  staples(t){seq(3,.11,d=>{N(t+d,.05,'highpass',2600,2000,.35);T(t+d,.08,'sine',240,70,.4)})},
+  anvil(t){[2130,3310,4870].forEach((f,i)=>T(t,.55-i*.12,'sine',f*R1(.97,1.03),f,.13));N(t,.03,'highpass',3000,3000,.4);T(t,.12,'sine',190,70,.4)},
+  zap(t){T(t,.3,'sawtooth',R1(1900,2600),90,.22);N(t,.2,'bandpass',4000,500,.2)},
+  tear(t){N(t,.34,'bandpass',900,4400,.4);seq(12,.027,d=>N(t+d,.022,'highpass',R1(1500,4000),3000,.2))},
+  door(t){FX.slam(t);seq(4,.05,d=>N(t+.12+d,.03,'bandpass',900,700,.2,3))},
+  scratch(t){[[0,500,2600],[.13,2600,450],[.27,600,3100],[.36,3100,400]].forEach(([d,a,b])=>{N(t+d,.12,'bandpass',a,b,.5,3);T(t+d,.12,'sawtooth',a/4,b/4,.09)})},
+  /* people */
+  cheer(t){N(t,1.7,'bandpass',R1(650,900),1500,.26,.6);N(t+.1,1.4,'bandpass',2000,2700,.12);seq(3,.34,d=>T(t+.25+d+R1(0,.1),.24,'sine',R1(1500,1900),R1(2300,2900),.05))},
+  applause(t){seq(46,.034,d=>N(t+d+R1(0,.03),.03,'bandpass',R1(900,2300),1300,R1(.1,.34),1.6))},
+  claps(t){seq(4,.24,d=>[0,.012,.025].forEach(k=>N(t+d+k,.07,'bandpass',1500,1100,.4,1.4)))},
+  gasp(t){N(t,.42,'bandpass',500,2700,.42,1.8);T(t+.02,.3,'sine',260,540,.06)},
+  scream(t){seq(9,.07,(d,i)=>T(t+d,.085,'sawtooth',R1(620,760)+i*42,R1(700,880)+i*42,.13));N(t,.65,'bandpass',1500,2500,.16,2)},
+  whistles(t){seq(4,.27,d=>{const k=t+d+R1(0,.1);T(k,.13,'sine',R1(1300,1700),R1(2300,2700),.14);T(k+.13,.16,'sine',2500,R1(1200,1600),.14)})},
+  ooh(t){[210,262,330,392].forEach(f=>T(t+R1(0,.08),.95,'triangle',f*.86,f*1.12,.1));N(t,.9,'bandpass',500,1000,.14,1.5)},
+  stomp(t){[0,.3,.6].forEach((d,i)=>{T(t+d,.15,'sine',120,45,.6);N(t+d,.1,'lowpass',900,200,.5);if(i===2)[0,.014,.03].forEach(k=>N(t+.9+k,.08,'bandpass',1500,1100,.45,1.4))})},
+  boo(t){[190,214,240].forEach(f=>T(t,.75,'sawtooth',f,f*.72,.07));N(t,.7,'lowpass',700,400,.2)},
+  kiss(t){N(t,.07,'bandpass',900,2600,.3,3);T(t+.06,.07,'sine',650,1900,.3);N(t+.12,.03,'highpass',3000,3000,.35)},
+  kisses(t){seq(6,.17,d=>FX.kiss(t+d+R1(0,.05)))},
+  mumble(t){seq(8,.095,d=>T(t+d,.085,'square',R1(140,250),R1(130,230),.08))},
+  thud(t){T(t,.2,'sine',110,40,.8);N(t+.02,.16,'lowpass',500,90,.5);T(t+.24,.14,'sine',90,42,.5)},
+  fight(t){seq(8,.13,(d,i)=>{const k=t+d+R1(0,.04);N(k,.08,'lowpass',R1(900,2200),200,.6);T(k,.09,'sine',R1(120,210),50,.5);if(i%3===1)T(k,.12,'square',R1(300,520),R1(500,900),.07)})},
+  /* animals */
+  clop(t){seq(9,.115,(d,i)=>{if(i%3!==2){T(t+d,.05,'triangle',i%3?760:980,420,.42);N(t+d,.03,'bandpass',1600,1200,.3,3)}})},
+  neigh(t){seq(13,.055,(d,i)=>T(t+d,.06,'sawtooth',(i%2?1250:980)-i*38,(i%2?980:1250)-i*40,.14));N(t+.72,.24,'lowpass',900,300,.4)},
+  bok(t){[0,.17,.34].forEach(d=>T(t+d,.07,'square',430,620,.13));T(t+.53,.32,'sawtooth',560,1080,.16);T(t+.83,.1,'sawtooth',1050,480,.12)},
+  coo(t){[[0,.16],[.2,.42],[.72,.16],[.92,.34]].forEach(([d,l])=>{T(t+d,l,'sine',R1(330,350),430,.34);seq(l*24|0,1/24,k=>N(t+d+k,.022,'lowpass',500,400,.16))})},
+  snort(t){[0,.42].forEach(d=>{N(t+d,.33,'lowpass',1300,260,.75);T(t+d,.3,'sawtooth',72,48,.2)})},
+  bark(t){[0,.24].forEach(d=>{T(t+d,.1,'sawtooth',380,190,.28);N(t+d,.09,'bandpass',1100,600,.4,1.5)})},
+  meow(t){T(t,.2,'sawtooth',480,820,.1);T(t+.18,.42,'sawtooth',820,410,.1);T(t,.55,'sine',960,860,.07)},
+  buzz(t){seq(7,.12,(d,i)=>T(t+d,.13,'sawtooth',i%2?205:236,i%2?236:205,.14))},
+  honk(t){[0,.22].forEach(d=>T(t+d,.17,'sawtooth',310,250,.2))},
+  /* machines, objects */
+  ufo(t){seq(9,.15,(d,i)=>T(t+d,.17,'sine',i%2?860:520,i%2?520:860,.18))},
+  shutter(t){seq(7,.13,d=>{const k=t+d+R1(0,.05);N(k,.018,'highpass',3500,3500,.5);N(k+.035,.022,'bandpass',2200,1500,.4,2);T(k,.09,'sine',R1(4200,5200),6200,.02)})},
+  siren(t){seq(4,.3,(d,i)=>T(t+d,.31,'triangle',i%2?960:640,i%2?640:960,.24))},
+  horn(t){[[0,.13],[.18,.13],[.36,.6]].forEach(([d,l])=>[466,587,698].forEach(f=>T(t+d,l,'sawtooth',f,f*.985,.075)))},
+  truck(t){[233,294].forEach(f=>{T(t,.24,'sawtooth',f,f,.14);T(t+.34,.75,'sawtooth',f,f*.99,.14)});N(t,1,'lowpass',240,120,.35)},
+  coin(t){T(t,.08,'square',988,988,.12);T(t+.08,.42,'square',1319,1319,.12)},
+  levelup(t){seq(8,.05,(d,i)=>T(t+d,.05,'square',420*(1+i*.24),440*(1+i*.24),.11));N(t+.42,.5,'highpass',6000,8000,.1)},
+  faint(t){seq(6,.09,(d,i)=>T(t+d,.09,'square',900-i*125,840-i*125,.12));FX.thud(t+.58)},
+  error(t){seq(5,.15,d=>{T(t+d,.05,'square',210,205,.16);T(t+d+.05,.06,'square',155,150,.16)})},
+  clicks(t){seq(9,.115,d=>{N(t+d,.014,'highpass',2800,2800,.55);T(t+d,.02,'triangle',1500,900,.22)});T(t+1.1,.2,'sine',1250,1250,.2)},
+  type(t){seq(15,.062,d=>N(t+d+R1(0,.025),.016,'bandpass',R1(1900,3400),2000,.6,2));T(t+1.02,.35,'sine',2350,2350,.14)},
+  rewind(t){seq(20,.036,(d,i)=>T(t+d,.034,'sawtooth',500+i*85+R1(-90,90),700+i*95,.07));N(t+.76,.04,'bandpass',1400,900,.7,2);T(t+.76,.07,'sine',170,70,.6)},
+  feedback(t){N(t,.03,'bandpass',900,900,.5);T(t+.08,.72,'sine',1750,2350,.12);T(t+.12,.66,'sine',1762,2390,.08);N(t+.84,.05,'lowpass',600,200,.6)},
+  spark(t){seq(10,.06,d=>{const k=t+d+R1(0,.05);N(k,R1(.01,.05),'highpass',R1(2500,6000),5000,.4);T(k,.03,'square',100,100,.13)})},
+  fire(t){N(t,1.5,'lowpass',420,300,.4);seq(26,.055,d=>N(t+d+R1(0,.05),R1(.008,.03),'bandpass',R1(1200,4500),1500,R1(.15,.6),2))},
+  roll(t){seq(24,.034,(d,i)=>N(t+d,.034,'bandpass',1900,1500,.1+i*.014,1));FX.crash(t+.83)},
+  creak(t){seq(16,.05-.0004,(d,i)=>T(t+d,.03,'sawtooth',160+i*13+R1(-9,9),130+i*13,.13));FX.slam(t+.86)},
+  rubber(t){[0,.15,.34,.45].forEach((d,i)=>{T(t+d,.12,'sawtooth',900+i*190,1700+i*130,.08);N(t+d,.11,'bandpass',2100,3700,.24,7)});N(t+.72,.3,'lowpass',2600,700,.35)},
+  spray(t){[0,.06,.12].forEach(d=>T(t+d,.03,'triangle',1700,1300,.24));[[.26,.3],[.62,.5]].forEach(([d,l])=>N(t+d,l,'highpass',4200,6500,.32))},
+  needle(t){seq(7,.055,(d,i)=>N(t+d,.05,'bandpass',i%2?3000:700,i%2?700:3000,.32,2.5));T(t+.42,.25,'sine',120,45,.6)},
+  whoosh(t){N(t,.55,'bandpass',250,3200,.5,1.6);FX.slam(t+.5)},
+  spin(t){seq(14,.055,(d,i)=>N(t+d*(1+i*.045),.02,'bandpass',2400-i*70,1500,.55,4));T(t+1.25,.5,'sine',1568,1568,.16)},
+  knife(t){N(t,.32,'highpass',3000,9000,.2);T(t+.05,.5,'sine',3100,3400,.08);FX.thud(t+.34)},
+  glassy(t){seq(11,.045,d=>T(t+d,R1(.2,.5),'sine',R1(2100,5200),R1(2100,5200),.07))},
+  pops(t){seq(9,.085,d=>T(t+d+R1(0,.03),.06,'sine',R1(260,460),R1(850,1500),.24))},
+  stamp(t){[0,.34].forEach(d=>{T(t+d,.13,'sine',170,55,.7);N(t+d,.06,'lowpass',1700,500,.6)})},
+  heart(t){[0,.62].forEach(d=>{T(t+d,.15,'sine',88,46,.85);T(t+d+.19,.17,'sine',74,42,.6)})},
+  brainy(t){[0,.36,.72].forEach((d,i)=>T(t+d,.3,'triangle',160*Math.pow(2,i),240*Math.pow(2,i),.26));seq(8,.045,d=>T(t+1.05+d,.18,'sine',R1(1800,4200),R1(1800,4200),.07))},
+  dig(t){[0,.36,.72].forEach(d=>N(t+d,.24,'bandpass',2600,700,.5,1));FX.thud(t+1.02)},
+  bones(t){seq(11,.075,d=>T(t+d+R1(0,.03),.05,'triangle',R1(700,1500),R1(500,900),.34))},
+  radio(t){N(t,.4,'bandpass',800,2600,.32,4);T(t+.1,.3,'sine',900,2400,.06);T(t+.48,.1,'square',1000,1000,.09);N(t+.62,.5,'bandpass',1500,1400,.14,3)},
+  news(t){seq(6,.1,(d,i)=>T(t+d,.05,'square',i%2?830:1040,i%2?830:1040,.12));FX.slam(t+.68)},
+  chain(t){seq(16,.05,d=>T(t+d+R1(0,.03),R1(.04,.12),'square',R1(2300,5000),R1(2300,5000),.035));FX.whip(t+.86)}
+};
+const SIG={mgk:'spray',yungblud:'horn',bibiza:'glassy',koletzki:'scratch',eidinger:'roll',thalia:'applause',comedy:'boing',edition:'coin',
+  disco:'pops',council:'gong',tattoo:'buzz',paparazzi:'shutter',security:'siren',kevin:'boo',harness:'whip',tears:'thud',
+  boot:'stamp',truck:'truck',cat:'meow',collage:'tear',poster:'staples',
+  nails:'crash',alienshow:'ufo',valentine:'knife',emoworld:'whoosh',weirdrecord:'needle',kisses:'kisses',funeral:'bones',haveitall:'boom',front:'scream',
+  noyes:'error',fine:'fire',walked:'creak',mind:'mumble',wild:'faint',err404:'type',doge:'bark',news:'news',review:'neigh',captcha:'clicks',
+  rope:'door',mixtape:'rewind',brainclub:'zap',fakes:'pops',unicorn:'rubber',
+  ref_02:'feedback',ref_03:'kiss',ref_13:'gasp'};
+const FXGAIN={slam:.6,boom:.55,door:.65,thud:.6,faint:.5,creak:.55,news:.6,whoosh:.65,dig:.65,heart:.55,stamp:.7,knife:.75,needle:.8,roll:.9,crash:.8,gong:.9,boing:1.8,zap:2.2,tear:1.9,scratch:3,cheer:3,applause:3.6,claps:3,gasp:3.4,scream:3,boo:2.8,kiss:1.8,kisses:1.7,mumble:4,clop:2,neigh:3.4,bok:2.8,bark:2.2,meow:3,buzz:3.4,honk:2.6,ufo:2,siren:1.9,shutter:2,horn:2.8,truck:2,coin:2.2,levelup:3,error:2.4,type:2.2,feedback:1.7,fire:3,rubber:2.8,spin:1.8,glassy:2.2,pops:2.2,brainy:1.6,bones:2,radio:3.4,clicks:1.6,snort:1.7,spark:1.6,whistles:1.8,ooh:1.8,stomp:.75}; /* measured, so all are about equally loud */
+const HITS=['slam','boom','crash','whip','boing','gong','staples','anvil','zap','tear','door','scratch'];
+let hitDeck=[],lastHit='';
+function playFx(name,rate=0){
+  if(!ok()||!FX[name])return;
+  if(!riffBus){riffBus=ac.createGain();riffBus.gain.value=.9;riffBus.connect(master)}
+  const g=ac.createGain();g.gain.value=FXGAIN[name]||1;g.connect(riffBus);fxOut=g;try{FX[name](ac.currentTime+.02+rate)}finally{fxOut=null}
+}
+const CROWDS=['cheer','applause','whistles','ooh','stomp'];
+let crowdDeck=[];
+function crowdFx(){if(!crowdDeck.length)crowdDeck=CROWDS.slice().sort(()=>Math.random()-.5);playFx(crowdDeck.shift())}
+function hitFx(){
+  if(!hitDeck.length){hitDeck=HITS.slice().sort(()=>Math.random()-.5);if(hitDeck[0]===lastHit)hitDeck.push(hitDeck.shift())}
+  lastHit=hitDeck.shift();playFx(lastHit);
+}
 const SFX={
   squeak(){if(!ok())return;const t=ac.currentTime;[0,.09,.18].forEach((d,i)=>{tone(t+d,.08,'sawtooth',1300+i*220,2100+i*150,.05);noise(t+d,.08,'bandpass',2500,4000,.1,6)})},
   rip(len=.35){if(!ok())return;const t=ac.currentTime;noise(t,len,'bandpass',900,4200,.35,.9);for(let i=0;i<len*40;i++)noise(t+i*len/(len*40),.025,'highpass',rnd(1500,4000),3000,rnd(.06,.22))},
   staple(d=0){if(!ok())return;const t=ac.currentTime+d;noise(t,.05,'highpass',2500,2000,.3);tone(t,.12,'sine',220,60,.4)},
-  chords(i){
-    if(!ok())return;const t=ac.currentTime+.05;
-    const s=[[[82.4,0,.14],[110,.14,.5]],[[98,0,.12],[98,.13,.12],[146.8,.27,.5]],[[110,0,.18],[164.8,.19,.6]]][i%3];
-    s.forEach(c=>chord(t+c[1],c[0],c[2]));
-    /* short synth fanfare on top, own little tune per turn */
-    const tune=[[[440,0],[554,.09],[659,.18],[880,.3]],[[587,0],[587,.12],[784,.24],[988,.36]],[[659,0],[523,.1],[659,.2],[1047,.32]]][i%3];
-    tune.forEach((n,k)=>{const last=k===tune.length-1,d=last?.34:.09;tone(t+n[1],d,'square',n[0],n[0],.035);tone(t+n[1],d,'sawtooth',n[0]*1.005,n[0]*1.005,.03)});
-  },
-  riff(){
-    if(!ok())return;
-    this.stopRiff();
-    riffBus=ac.createGain();riffBus.gain.value=.85;riffBus.connect(master);
-    const b=60/168,t0=ac.currentTime+.1,roots=[164.8,138.6,110,123.5];
-    roots.forEach((r,bar)=>{
-      const t=t0+bar*4*b;
-      [[0,.7],[.75,.2],[1,.45],[1.5,.45],[2.5,.4],[3,.45],[3.5,.45]].forEach(n=>chord(t+n[0]*b,r,n[1]*b,.11,riffBus));
-      for(let k=0;k<8;k++)noise(t+k*b/2,.05,'highpass',7000,7000,.07,1,riffBus);
-      [0,1.5,2].forEach(k=>tone(t+k*b,.16,'sine',150,45,.45,riffBus));
-      [1,3].forEach(k=>{noise(t+k*b,.15,'bandpass',1900,1200,.3,.7,riffBus);tone(t+k*b,.09,'triangle',220,140,.15,riffBus)});
-    });
-    const end=t0+16*b;
-    chord(end,164.8,1.3,.14,riffBus);noise(end,1.1,'highpass',5000,8000,.12,1,riffBus);tone(end,.2,'sine',150,45,.45,riffBus);
-  },
+  chords(){hitFx()}, /* one changing hit, no tune */
+  riff(){playFx('roll');playFx('horn',1.25);playFx('cheer',1.3)}, /* the goal */
   stopRiff(){if(riffBus){riffBus.gain.setTargetAtTime(0,ac.currentTime,.08);riffBus=null}}
 };
 /* ---------- glitter: tiles and sprites are drawn once, then only copied ---------- */
@@ -940,19 +1020,21 @@ function endScene(){
   const f=$('#fan');if(f)f.style.visibility='';
 }
 const SCENE_SFX={
-  hit(){SFX.chords(Math.random()*3|0)},
-  riff(){SFX.riff()},
-  crowd(){if(!ok())return;const t=ac.currentTime;noise(t,1.3,'bandpass',700,1500,.2,.6);noise(t+.1,1.1,'bandpass',1800,2600,.1,1)},
-  pop(){if(!ok())return;const t=ac.currentTime;tone(t,.09,'sine',320,900,.25)}
+  hit(){hitFx()},
+  riff(){crowdFx()},
+  crowd(){crowdFx()},
+  pop(){if(!ok())return;const t=ac.currentTime;tone(t,.09,'sine',R1(230,480),R1(700,1400),.25)}
 };
 /* false when the scene broke: the caller then shows a text celebration */
 function runScene(scene,c,entry){
   const layer=el('div','abs scene');layer.style.cssText='inset:0;overflow:hidden';c.appendChild(layer);
+  const sig=SIG[(entry||{}).id]||SIG[scene.id];let own=false;const signature=()=>{if(sig&&!own&&layer.isConnected){own=true;playFx(sig);return true}return false};
+  if(sig)later(signature,2600); /* a scene without a hit still gets its own sound */
   const f=$('#fan');if(f)f.style.visibility='hidden'; /* children's pictures are not behind a scene */
   try{
     stopScene=scene.play({layer,W:phone.clientWidth,H:phone.clientHeight,lineId:entry.id||null,text:entry.text,rm:RM,
       img:k=>IMG[k]||null,glitter:(x,y,count,spread)=>burst(x,y,count||60,spread>10?spread:220*(spread||1),{short:true}), /* spread: factor, or pixels */
-      sfx:name=>{if(SCENE_SFX[name])SCENE_SFX[name]()}});
+      sfx:name=>{if((name==='hit'||name==='riff')&&signature())return;if(SCENE_SFX[name])SCENE_SFX[name]()}});
     return true;
   }catch(e){console.warn(e);layer.remove();endScene();return false}
 }

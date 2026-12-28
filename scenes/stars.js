@@ -140,7 +140,7 @@ const sparks=pts=>pts.map((p,i)=>spark(p[0],p[1],p[2],i%2?WHITE:'#ffc4e2','tw'+i
 const V=inner=>`<svg viewBox="0 0 390 580">${inner}</svg>`;
 const noPic=`<svg viewBox="0 0 390 580" preserveAspectRatio="xMidYMax meet">${star(195,330,180,PINK)+star(195,330,112,WHITE)+spark(120,220,34,GOLD)+spark(290,420,26,WHITE)}</svg>`;
 /* where the drawn part sits inside each picture: width, height, left, top, right, bottom (pixels of the file) */
-const BOX={mgk_blond:[720,1052,61,27,708,1027],mgk_point:[720,1052,84,28,661,1022],
+const BOX={mgk_mic:[720,1052,84,160,575,1035],mgk_rose:[720,1052,132,50,592,990],mgk_blond:[720,1052,61,27,708,1027],mgk_point:[720,1052,84,28,661,1022],
   yungblud:[720,1052,153,38,575,1007],yung_chair:[720,1052,25,45,699,987],mare:[720,1052,60,35,698,1031],rostock:[720,1052,54,47,663,1012],
   bibiza:[720,1052,111,45,646,1019],djs:[900,900,85,79,814,809],eidinger:[720,1052,15,38,705,997],eidinger2:[720,1052,37,29,697,1017],
   lars_disco:[720,1052,96,29,600,1019],taylor:[720,1052,180,50,627,1006]};
@@ -173,13 +173,14 @@ const hidden='style="opacity:0;transform-origin:50% 100%"';
 
 /* =================== 1. pink punk rocker =================== */
 add('mgk',['ref_01','ref_02','ref_03'],ctx=>{
-  const dye=ctx.lineId==='ref_01';
-  const first=dye?'mgk_blond':'mgk_point',last='mgk_point';
-  const art=V(burst('boom',195,330,200,dye?CREAM:PINK)+sparks([[30,60,18],[356,100,20],[26,300,12],[364,420,16],[50,470,11],[330,30,12]])+floor())+
+  /* every MGK line has its own picture: hair turning pink, the sold-out concert, the kiss with a rose */
+  const dye=ctx.lineId==='ref_01',gig=ctx.lineId==='ref_02';
+  const first=dye?'mgk_blond':gig?'mgk_mic':'mgk_rose',last=dye?'mgk_point':first;
+  const art=V(burst('boom',195,330,200,dye?CREAM:gig?GOLD:'#cfd4dc')+sparks([[30,60,18],[356,100,20],[26,300,12],[364,420,16],[50,470,11],[330,30,12]])+floor())+
     hero('a',first,195,hidden)+hero('b',last,195)+
-    V(word('chord',312,70,14,42,GOLD,INK,'KRRANG!')+
+    V(word('chord',dye?312:gig?120:300,70,gig?-10:14,42,GOLD,INK,dye?'KRRANG!':gig?'SOLD OUT!':'MWAH!')+
       G('notes',195,300,star(34,230,24,GOLD)+star(358,250,19,WHITE)+B('22,380 50,370! 38,398 60,392! 22,440! 32,406 12,410',GOLD,`stroke="${INK}" stroke-width="4"`)+B('350,350 378,342! 364,368 386,366! 348,416! 358,378 338,380',GOLD,`stroke="${INK}" stroke-width="4"`)));
-  return{art,bg:rays(195,520,'#ff1f8f')+C(195,520,190,'#171317'),go(s){
+  return{art,bg:rays(195,520,dye?'#ff1f8f':gig?'#6a2cff':'#b8105f')+C(195,520,190,dye?'#171317':gig?'#2a0f4a':'#ff5fae'),go(s){
     const at=dye?1150:950;
     s.A('a',[{opacity:1},{opacity:1}],{duration:at});
     slam(s,'a',0,-1);
@@ -234,45 +235,8 @@ add('yungblud',['ref_04','ref_05'],ctx=>{
   }};
 });
 
-/* =================== 3. wild mare / rock singer =================== */
-const micStand=(x,top,a)=>G(a||'mic',x,560,limb([[x,top+20],[x,540]],[9,9],'#cfd4dc')+B(`${x-48},560! ${x-6},532 ${x+6},532 ${x+48},560!`,'#8e96a6')+
-  T(x,top,-18,1,B('-17,-20 0,-28 17,-20 19,0 10,14 -10,14 -19,0','#cfd4dc')+Ln('-16,-12 16,-12',2)+Ln('-18,-2 18,-2',2)+Ln('-6,-26 -6,12',2)+Ln('7,-26 7,12',2)+R(-9,14,18,30,INK)+R(-11,14,22,7,PINK)));
+/* helpers */
 const spot=(x,y,w,a)=>G(a,x,y,`<polygon points="${x-14},${y} ${x+14},${y} ${x+w},844 ${x-w},844" fill="#fff" opacity=".13"/>`+C(x,y,22,CREAM,`stroke="${INK}" stroke-width="5"`));
-add('hengstin',['ref_06','ref_07'],ctx=>ctx.lineId==='ref_07'?singer():(()=>{
-  const art=V(E(195,562,185,24,'#f4e9c8','opacity=".3"')+sparks([[36,60,20],[352,90,18],[356,250,12],[26,240,14],[366,470,12],[220,20,14]]))+
-    hero('a','mare',214)+
-    V(G('dust',220,556,B('150,556 176,536 204,544 224,526 250,546 286,544 304,558 280,570 170,570',CREAM,`stroke="${INK}" stroke-width="3.5"`),'opacity="0"')+
-      word('yell',320,60,12,48,PINK,WHITE,'HIIIH!'));
-  return{art,bg:rays(195,600,'#4a1036')+spot(60,110,150,'sp1')+spot(330,110,150,'sp2'),go(s){
-    s.A('a',[k(0,tr(430,30,24)),k(.45,tr(0,0,16)),k(.72,tr(0,0,-11)),k(.86,tr(0,0,5)),tr()],1100);
-    s.loop('a',[tr(),tr(0,-8,-7),tr(),tr(0,0,3),tr()],1900,1150);
-    s.loop('a-in',[tr(),tr(0,0,0,.98,1.025),tr()],950,1150);
-    s.A('dust',[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.3)',offset:.3},{opacity:0,transform:'scale(1.7)'}],{duration:900,delay:500});
-    popIn(s,'yell',900);s.loop('yell',[tr(0,0,-4),tr(0,0,6,1.12),tr(0,0,-4)],700,1350);
-    s.loop('sp1',[tr(0,0,-10),tr(0,0,6),tr(0,0,-10)],2600);s.loop('sp2',[tr(0,0,10),tr(0,0,-6),tr(0,0,10)],2600);
-    s.shake(500,1.3);twinkle(s);s.sfx('hit',500);s.sfx('crowd',800);s.glit(214,180,56,1.3,900);s.glit(214,555,30,1,520);
-  }};
-})());
-function singer(){
-  const waves=[0,1,2].map(i=>G('wave'+i,120,250,Ln(`${96-i*30},${196-i*20} ${76-i*34},${252} ${96-i*30},${308+i*20}`,11-i*2,i===1?PINK:WHITE))+
-    G('waveR'+i,270,250,Ln(`${294+i*30},${196-i*20} ${314+i*34},${252} ${294+i*30},${308+i*20}`,11-i*2,i===1?PINK:WHITE))).join('');
-  const art=V(burst('boom',195,300,190,'#7c1450',20)+waves+sparks([[30,60,18],[356,70,14],[36,440,12],[362,410,18],[330,510,10]])+floor())+
-    hero('a','rostock',195)+
-    V(word('yell',96,470,-14,62,PINK,WHITE,'AAAH!'));
-  return{art,bg:rays(195,320,'#5c0f3c')+spot(330,0,180,'sp1')+spot(60,0,180,'sp2'),go(s){
-    slam(s,'a',0);s.shake(420,1.4);
-    s.loop('a',[tr(-3,0,-1.5),tr(3,1,1.5),tr(-3,0,-1.5)],180,900,{easing:'linear'});
-    s.loop('a-in',[tr(),tr(0,0,0,1.04,1.06),tr()],520,900);
-    [0,1,2].forEach(i=>['wave','waveR'].forEach((n,j)=>s.loop(n+i,[{opacity:0,transform:`translate(${j?-30:30}px,0) scale(.7)`},{opacity:1,transform:'none'},{opacity:0,transform:`translate(${j?34:-34}px,0) scale(1.2)`}],1000,800+i*200)));
-    popIn(s,'yell',850);s.loop('yell',[tr(0,0,-4),tr(0,0,5,1.1),tr(0,0,-4)],520,1300);
-    s.loop('boom',[tr(),tr(0,0,0,1.09),tr()],520,900);
-    s.loop('sp1',[tr(0,0,-8),tr(0,0,8),tr(0,0,-8)],2600);s.loop('sp2',[tr(0,0,8),tr(0,0,-8),tr(0,0,8)],2600);
-    /* the sound shakes the letters */
-    if(!s.rm)s.txt.querySelectorAll('span').forEach((w,i)=>s.anims.push(w.animate([tr(0,0,0),tr(-2,1.5,-3),tr(2,-2,3),tr(-1,-1,-1),tr(0,0,0)],{duration:460,delay:900+(i%3)*60,iterations:Infinity})));
-    twinkle(s);s.sfx('riff',150);s.sfx('crowd',850);s.glit(100,250,36,1,900);s.glit(300,200,30,1,1100);
-  }};
-}
-
 /* =================== 4. Vienna night =================== */
 add('bibiza',['ref_08'],()=>{
   let wheel=C(195,180,158,'none',`stroke="${CREAM}" stroke-width="7"`)+C(195,180,136,'none',`stroke="${CREAM}" stroke-width="3"`),cabins='';
@@ -334,7 +298,7 @@ add('koletzki',['ref_09'],()=>{
 });
 
 /* =================== 6. actor with ruff and paper crown =================== */
-add('eidinger',['ref_10','ref_11'],ctx=>{
+add('eidinger',['ref_10'],ctx=>{
   const disco=ctx.lineId==='ref_11',at=1750;
   const curtain=(x,w)=>{let s=R(x,0,w,844,DRED);for(let i=x+8;i<x+w;i+=26)s+=R(i,0,11,844,RED);return s};
   const stageBg=R(0,0,390,844,'#1a1014')+spot(195,-10,230,'sp1')+G('curL',0,0,curtain(-20,62))+G('curR',390,0,curtain(348,62));
@@ -495,47 +459,6 @@ add('comedy',['ref_14','ref_15'],ctx=>{
   }};
 });
 
-/* =================== 9. glitter palace flattens the house of failure =================== */
-add('palace',['ref_16'],()=>{
-  let br='';for(let y=392;y<540;y+=24)for(let x=(y%48?108:122);x<270;x+=34)br+=R(x,y,24,12,'#7a3426','stroke="none"');
-  const house=B('104,380! 288,380! 290,548! 102,548!','#b4573c')+br+B('80,386! 186,306! 216,330! 308,388!','#5b5560')+Ln('150,336 166,352 158,366',3)+R(236,300,30,56,'#8e3a2a')+
-    R(120,408,46,46,'#2a2230','transform="rotate(-6 143 431)"')+Ln('122,416 164,446',8,'#c98a4b')+R(228,410,44,44,'#2a2230','transform="rotate(5 250 432)"')+Ln('250,408 250,456',4,'#c98a4b')+Ln('226,432 274,432',4,'#c98a4b')+
-    /* a sad face on the door */
-    R(174,452,44,96,'#4a2a18','rx="20"')+C(186,486,4,WHITE,'stroke="none"')+C(206,486,4,WHITE,'stroke="none"')+Ln('186,508 196,500 208,508',3,WHITE)+
-    T(196,388,-5,1,R(-86,-22,172,44,CREAM)+C(-76,-12,3,INK)+C(76,-12,3,INK)+`<text text-anchor="middle" y="8" font-family="'Special Elite',monospace" font-weight="bold" font-size="18" fill="${INK}" stroke="none">House of Failure</text>`);
-  const tower=(x,y,w,h)=>R(x-w/2,y,w,h,'#ff5fae')+R(x-w/2,y,w,h,'url(#sc-palace-gl)','stroke="none"')+
-    B(`${x-w/2-10},${y} ${x-w/2-8},${y-26} ${x-6},${y-54} ${x},${y-74}! ${x+6},${y-54} ${x+w/2+8},${y-26} ${x+w/2+10},${y}`,PINK)+B(`${x-w/2-10},${y} ${x+w/2+10},${y}`,GOLD)+C(x,y-78,6,GOLD)+
-    Ln(`${x-10},${y-40} ${x-18},${y-18}`,4,WHITE)+B(`${x-11},${y+56} ${x-11},${y+28} ${x},${y+18} ${x+11},${y+28} ${x+11},${y+56}`,'#fff3a8');
-  const pole=limb([[195,88],[195,330]],[13,13],'#dfe4ee')+Ln('192,100 192,320',3,WHITE)+E(195,330,34,9,'#dfe4ee');
-  const palace=
-    tower(70,316,66,222)+tower(320,316,66,222)+
-    B('98,344! 292,344! 298,540! 92,540!','#ff8cc6')+R(98,344,194,194,'url(#sc-palace-gl)','stroke="none"')+
-    [104,140,176,212,248].map(x=>R(x,328,30,18,'#ff5fae')).join('')+B('92,358 298,358',GOLD)+R(92,346,206,14,GOLD)+
-    B('156,540! 156,452 174,424 195,414 216,424 234,452 234,540!','#3a0f2a')+Ln('162,534 162,456 195,424 228,456 228,534',6,GOLD)+
-    C(195,388,20,'#fff3a8')+Ln('195,368 195,408',3)+Ln('175,388 215,388',3)+
-    [[124,388],[266,388],[124,462],[266,462]].map(p=>B(`${p[0]-14},${p[1]+40} ${p[0]-14},${p[1]+8} ${p[0]},${p[1]-6} ${p[0]+14},${p[1]+8} ${p[0]+14},${p[1]+40}`,'#fff3a8')).join('')+
-    R(46,536,298,22,'#cfd4dc','rx="4"')+R(30,556,330,18,'#dfe4ee','rx="4"')+pole+ball(195,58,46);
-  const rubble=[[40,544,-20],[356,540,28],[18,516,40],[372,510,-35],[66,566,12],[326,568,-8]].map((p,i)=>G('brick'+i,p[0],p[1],T(p[0],p[1],p[2],1,R(-19,-10,38,20,'#b4573c',`stroke="${INK}" stroke-width="3.5"`)))).join('');
-  const puffs=[[52,540,1.2],[338,540,1.3],[120,562,.9],[272,562,1]].map((p,i)=>G('puff'+i,p[0],p[1],T(p[0],p[1],0,p[2],B('-44,12 -36,-12 -16,-8 -6,-28 18,-24 24,-6 46,-10 48,14',CREAM,`stroke="${INK}" stroke-width="3.5"`)),'opacity="0"')).join('');
-  const art=`<svg viewBox="0 0 390 580"><defs><pattern id="sc-palace-gl" width="30" height="30" patternUnits="userSpaceOnUse">${spark(8,8,7)+spark(22,22,5,'#ffe0f0')+C(22,6,2,'#fff')+C(7,23,2,GOLD)+C(16,16,1.5,'#cfd4dc')}</pattern></defs>`+
-    G('house',195,558,sticker(house),'opacity="0"')+G('shade',195,556,E(195,556,150,16,'#000','opacity=".5"'))+
-    G('palace',195,574,sticker(palace))+rubble+puffs+
-    sparks([[30,70,18],[356,84,16],[40,220,12],[352,218,13],[130,150,10],[262,160,11]])+'</svg>';
-  return{art,bg:R(0,0,390,844,'#2a1248')+rays(195,520,'#48186a'),go(s){
-    const D=1200;
-    s.A('house',[{opacity:1,transform:'none'},{opacity:1,offset:.6,transform:'none'},{opacity:1,offset:.66,transform:'scale(1.5,.12)'},{opacity:0,offset:.72,transform:'scale(1.6,.08)'},{opacity:0,transform:'scale(1.6,.08)'}],D);
-    s.A('house',[tr(0,0,-1.5),tr(0,0,1.5),tr(0,0,-1.5)],{duration:120,iterations:4,delay:420,fill:'none',composite:'add'});
-    s.A('palace',[k(0,tr(0,-800)),k(.35,tr(0,-800)),k(.62,tr(0,0,0,1,1)),k(.68,tr(0,0,0,1.12,.86)),k(.8,tr(0,-26,0,.96,1.05)),k(.9,tr(0,0,0,1.03,.97)),tr()],{duration:D,easing:'ease-in'});
-    s.A('shade',[tr(0,0,0,.1),k(.62,tr()),tr()],D);
-    s.A('palace',[tr(0,8),tr(0,-6),tr(0,3),tr()],{duration:240,delay:D*.64,fill:'none',composite:'add'});
-    for(let i=0;i<4;i++)s.A('puff'+i,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.3)',offset:.35},{opacity:0,transform:'translate('+(i%2?40:-40)+'px,-24px) scale(1.9)'}],{duration:900,delay:D*.62});
-    for(let i=0;i<6;i++)s.A('brick'+i,[{opacity:0,transform:'translate('+(195-[40,356,18,372,66,326][i])+'px,-20px) rotate(0deg)'},{opacity:1,offset:.1},{offset:.55,opacity:1,transform:'translate('+((195-[40,356,18,372,66,326][i])*.4)+'px,-'+(150+i*20)+'px) rotate('+(i%2?200:-200)+'deg)'},{opacity:1,transform:'none'}],{duration:800,delay:D*.62});
-    s.A('ball',[tr(0,0,0,.2),k(.75,tr(0,0,0,.2)),k(.9,tr(0,0,0,1.25)),tr()],1600);
-    s.loop('spin',[tr(),tr(0,0,0,.93,1),tr()],900);
-    s.loop('palace',[tr(),tr(0,0,0,1.012,.99),tr()],1000,1900);
-    twinkle(s);s.sfx('hit',760);s.sfx('riff',1150);s.glit(195,540,60,1.6,780);s.glit(195,60,40,1,1350);s.glit(70,260,18,.8,1700);s.glit(320,260,18,.8,1900);
-  }};
-});
 
 /* =================== 10. limited special edition box =================== */
 add('edition',['ref_17'],ctx=>{

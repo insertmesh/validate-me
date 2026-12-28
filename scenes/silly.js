@@ -95,33 +95,6 @@ const slam=(S,sel,t,from=620)=>S.tl(sel,[[0,`translate(0px,${from}px)`],[t,`tran
 const pop=(S,sel,t,r=8)=>S.tl(sel,[[0,'scale(0)',0],[t,`scale(0) rotate(${-r*4}deg)`,0],[t+150,`scale(1.3) rotate(${r}deg)`,1],[t+260,`scale(.92) rotate(${-r/2}deg)`,1],[t+340,'scale(1)',1]]);
 const shake=(S,t,a=9)=>S.tl(S.svg,[[0,''],[t,''],[t+45,`translate(0px,${a}px)`],[t+110,`translate(0px,${-a*.6}px)`],[t+180,`translate(0px,${a*.3}px)`],[t+260,'']]);
 
-/* ===== 1 horse: a sleeping horse suddenly stands up and does not know why ===== */
-add('horse',['odd_01'],S=>{
-  const pine=(x,y,s)=>at(x,y,s,p('M0 -60L18 -28H8L26 0H14L32 30H-32L-14 0H-26L-8 -28H-18Z','#2d3b34',3));
-  let land=`<rect x="-300" y="372" width="990" height="500" fill="#e9dfae" stroke="${K}" stroke-width="5"/>`;
-  [-150,-60,30,105,190,285,380,470,560].forEach((x,i)=>land+=p(`M${195+(x-195)*.18} 376Q${195+(x-195)*.5} 470 ${x*1.9-175} 700`,'none',i%2?2:3.5,'#8c7a3a'));
-  let trees='';for(let i=-4;i<15;i++)trees+=pine(i*34+((i*7)%11),356,.5+((i*5)%4)*.09);
-  const turbine=(x,y,s)=>at(x,y,s,p('M-5 0L-2 -120H2L5 0Z',WH,3)+g('blades',0,-120,[0,120,240].map(a=>`<g transform="rotate(${a} 0 -120)">${p('M-4 -122Q-7 -160 0 -190Q6 -160 4 -122Z',WH,3)}</g>`).join(''))+ci(0,-120,6,P,3));
-  const tuft=(x,y,s)=>at(x,y,s,p('M-18 0Q-16 -14 -22 -22Q-8 -16 -6 -4Q-4 -24 2 -32Q4 -18 6 -5Q12 -20 24 -24Q14 -12 17 0','#c9b95f',3.5));
-  S.put(land+trees+turbine(352,372,.95)+turbine(30,368,.6)+el(195,578,150,15,'rgba(18,16,18,.25)',0)+
-    g('up',195,580,g('idle',195,580,fig('horse')+'<g class="onpic">'+[130.4,196.6].map(x=>g('lid',x,110,el(x,125.5,15,16.5,'#c04a6e',3.5)+p(`M${x-13} 130Q${x} 141 ${x+13} 130`,'none',4.5))).join('')+'</g>'))+
-    [[20,600,1.3],[370,590,1.1],[65,590,.8],[325,606,1],[180,608,.9]].map(a=>tuft(...a)).join('')+
-    [0,1,2].map(i=>g('zz',80+i*34,440-i*42,g('zf',80+i*34,440-i*42,tx(80+i*34,440-i*42,'Z',34+i*11,K,'Permanent Marker')))).join('')+
-    g('burst',195,260,p('M30 130L85 180M360 190L305 232M15 330L75 325M350 80L305 140M195 70V130','none',8))+
-    g('q',345,130,tx(345,170,'?',120,P,'Anton',`stroke="${K}" stroke-width="9" paint-order="stroke"`)));
-  figures(S);
-  S.q('.blades').forEach(b=>S.loop(b,['rotate(0deg)','rotate(360deg)'],7000,0,{alt:false,ease:'linear'}));
-  /* flat and asleep, then up in one snap */
-  S.tl('.up',[[0,'scale(1.08,.34)'],[700,'scale(1.08,.34)'],[780,'scale(1.18,.24)'],[920,'translate(0px,-44px) scale(.86,1.18)'],[1050,'translate(0px,8px) scale(1.1,.9)'],[1130,'translate(0px,-6px) scale(.97,1.04)'],[1200,'']],'ease-out');
-  S.loop('.zf',[{transform:'translate(8px,14px) scale(.6)',opacity:.2},{transform:'translate(-8px,-16px) scale(1.1)',opacity:1}],750,0,{stag:180});
-  S.tl('.zz',[[0,null,1],[690,null,1],[710,null,0]]);
-  S.tl('.burst',[[0,'scale(.6)',0],[780,'scale(.6)',0],[900,'scale(1)',1],[1350,'scale(1.15)',0]]);
-  pop(S,'.q',2900,12);
-  S.tl('.lid',[[0,'scale(1,1)'],[780,'scale(1,1)'],[850,'scale(1,0)'],[2200,'scale(1,0)'],[2330,'scale(1,1)'],[2520,'scale(1,1)'],[2620,'scale(1,0)']]);
-  /* the stare, then a slow look to each side */
-  S.loop('.idle',['rotate(0deg)','rotate(0deg)','rotate(0deg)','rotate(-4deg) translate(-6px,0px)','rotate(-4deg) translate(-6px,0px)','rotate(4deg) translate(6px,0px)','rotate(0deg)'],6000,3600,{alt:false});
-  S.after(800,()=>{S.sfx('pop');S.glit(195,420,50,1.1)});S.after(2900,()=>S.sfx('pop'));
-},()=>({bg:'linear-gradient(#ff9ccd,#ffd9ea 55%,#f4ead2)'}));
 
 /* ===== 2 disco: a proud pregnant disco ball, then the baby ===== */
 add('disco',['odd_02'],S=>{
@@ -171,27 +144,6 @@ add('council',['odd_03'],S=>{
   S.loop('.gavel',['rotate(0deg)','rotate(0deg)','rotate(28deg)','rotate(-2deg)','rotate(0deg)'],2800,3900,{alt:false});
 },()=>({bg:'linear-gradient(#2b0d20,#7c1650 60%,#b8105f)',dot:'rgba(0,0,0,.3)'}));
 
-/* ===== 4 drag: three queens strut at the viewer ===== */
-add('drag',['odd_04'],S=>{
-  let s=rays(195,250,'#fff',.25,16);
-  s+=p('M150 330H240L520 760H-130Z',P,6)+p('M170 340L20 760M220 340L370 760','none',5,'#fff','style="stroke-dasharray:26px 22px"')+p('M-200 330H590','none',5);
-  s+=el(195,586,180,16,'rgba(18,16,18,.35)',0)+g('walk',195,585,g('bob',195,585,g('hips',195,400,fig('queens'))));
-  s+=g('flash f0',30,520,p(starD(30,520,60,12,8),'#fff',0))+g('flash f1',362,470,p(starD(362,470,60,12,8),'#fff',0))+
-    g('heel h0',56,570,bubble(52,556,'CLACK',-12,28))+g('heel h1',336,570,bubble(340,560,'CLACK',10,28,P))+
-    [[24,120,18],[366,140,14],[20,420,20],[372,330,16],[110,110,9],[290,100,12]].map(a=>tw(...a)).join('');
-  S.put(s);figures(S);S.twinkle();spin(S);
-  /* four steps toward the viewer */
-  const fr=[[0,'translate(0px,-210px) scale(.28)',0],[60,'translate(0px,-210px) scale(.28)',1]];
-  for(let n=1;n<=4;n++){const q=1-n/4,t=60+n*260;fr.push([t-130,`translate(0px,${-210*q-26-14}px) scale(${1-.72*q-.09}) rotate(${n%2?-5:5}deg)`,1]);fr.push([t,`translate(0px,${-210*q}px) scale(${1.0-.72*q+(n===4?.06:0)},${1-.72*q-(n===4?.05:0)})`,1]);S.after(t,()=>S.sfx(n===4?'hit':'pop'))}
-  fr.push([1220,'',1]);S.tl('.walk',fr);
-  S.tl('.flash',[[0,'scale(0)',0],[1150,'scale(0)',0],[1220,'scale(1)',1],[1600,'scale(1.3)',0]]);
-  pop(S,'.h0',520,10);S.tl('.h0',[[0,null,0],[510,null,0],[520,null,1],[900,null,1],[1000,null,0]]);
-  pop(S,'.h1',780,10);
-  S.after(1200,()=>S.glit(195,330,80,1.3));
-  S.loop('.bob',['translate(0px,0px) rotate(-1.6deg)','translate(0px,-16px) rotate(0deg)','translate(0px,0px) rotate(1.6deg)'],620,1250);
-  S.loop('.hips',['scale(1.015,.99)','scale(.985,1.012)'],310,1250);
-  S.loop('.h1',['scale(1) rotate(-4deg)','scale(1.12) rotate(4deg)'],620,1700);
-},()=>({bg:'linear-gradient(#ff5aab,#ffc2df 50%,#2b0d20 50%,#121012)',dot:'rgba(18,16,18,.2)'}));
 
 /* ===== 5 neighbours: the whole house wakes up and cheers ===== */
 const bubble=(x,y,str,r=0,size=30,f=WH)=>{const w=str.length*size*.52+28;return `<g transform="translate(${x} ${y}) rotate(${r})">`+p(`M${-w/2} -${size*.9}H${w/2}L${w/2-4} ${size*.55}H${w*.12}L${-w*.02} ${size*1.15}L${-w*.05} ${size*.55}H${-w/2+5}Z`,f,4.5)+tx(0,size*.28,str,size,K)+'</g>'};
@@ -204,56 +156,20 @@ function neighbour(o){
   return stick(hairB+p('M-42 30C-44 -26 -30 -46 0 -46C30 -46 44 -26 42 30Z',shirt,5)+el(0,-76,31,36,skin,5)+hairF+e+m+el(-21,-68,7,4,P,0,K,'opacity=".6"')+el(21,-68,7,4,P,0,K,'opacity=".6"')+
     arm(-1,'al',o.holdL||'')+arm(1,'ar',o.holdR||'')+(extra||''));
 }
-add('neighbours',['odd_05'],S=>{
-  const pan=at(-62,-122,1,el(-8,-14,22,11,SV,4)+limb('M10 -10L2 12','#8d8b93',6,3));
-  const N=[
-   {skin:SK,shirt:'#57d6e0',hairB:[[-30,-96],[-18,-112],[0,-118],[18,-112],[30,-96],[-34,-78],[34,-78]].map(([x,y])=>ci(x,y,13,'#cfcedb',4)).join(''),hairF:[-18,0,18].map(x=>rc(x-9,-118,18,14,P,3.5,6)).join(''),extra:ci(-11,-82,13,'none',3.5)+ci(11,-82,13,'none',3.5),say:'WOO!'},
-   {skin:SK2,shirt:P,eyes:'happy',mouth:'d',hairF:p('M-31 -90Q-28 -118 0 -114Q30 -118 31 -90Q10 -104 -31 -90Z',K,4),extra:p('M-32 -68Q-30 -28 0 -26Q30 -28 32 -68Q18 -40 0 -68Q-18 -40 -32 -68Z','#3a2a22',4),say:'YES!!'},
-   {skin:SK3,shirt:Y,mouth:'d',hairB:ci(0,-92,48,K,4),holdL:pan,say:'QUEEN!'},
-   {skin:SK,shirt:'#7a5cff',eyes:'happy',hairB:p('M-40 -30C-52 -90 -40 -122 0 -120C40 -122 52 -90 40 -30Z','#d8702a',5),hairF:p('M-32 -92Q-10 -122 34 -96Q4 -92 -32 -78Z','#d8702a',4),say:'ICON!'},
-   {skin:'#9fd6a8',shirt:WH,hairB:p('M-34 -84C-44 -130 44 -130 34 -84Z',P,5),hairF:p('M-30 -100Q0 -118 30 -100','none',8,PD),extra:el(-12,-83,11,9,'none',5,WH)+el(12,-83,11,9,'none',5,WH),say:'SLAY!'},
-   {skin:SK2,shirt:'#ff5aab',mouth:'d',hairF:p('M-30 -94Q-22 -122 10 -112Q36 -110 30 -88Q0 -104 -30 -94Z',SV,4),extra:p('M-16 -68Q-6 -76 0 -68Q6 -76 16 -68Q6 -62 0 -68Q-6 -62 -16 -68Z',SV,3),holdR:at(62,-126,1,heart(0,0,1.6)),say:'HER!'}];
-  const pos=[[108,122],[282,122],[108,302],[282,302],[108,482],[282,482]],order=[2,1,4,0,3,5];
-  let brick='';for(let r=0,y=36;y<700;y+=26,r++)for(let x=-40+(r%2)*22;x<430;x+=44)if((r*3+Math.round(x/44))%3===0)brick+=rc(x,y,36,16,'#5a2a4a',0,3);
-  let s=`<rect x="-60" y="18" width="510" height="760" fill="#43203a" stroke="${K}" stroke-width="7"/>`+brick+p('M-70 22L195 -26L460 22Z',K,6)+rc(-70,10,530,22,'#2a1622',5);
-  pos.forEach(([x,y],i)=>{const top=y-68,sill=y+66;
-    s+=rc(x-66,top,132,134,'#1c1730',8,4)+g('lit l'+i,x,y,rc(x-62,top+4,124,126,'#ffe27a',0)+p(`M${x-62} ${top+4}Q${x-30} ${top+40} ${x-62} ${top+110}ZM${x+62} ${top+4}Q${x+30} ${top+40} ${x+62} ${top+110}Z`,P,3))+
-      p(`M${x} ${top}V${sill}M${x-62} ${y-6}H${x+62}`,'none',7,'#43203a')+p(`M${x-44} ${top+16}l22 -10M${x-46} ${top+34}l40 -20`,'none',4,'#57507a')});
-  order.forEach((i,k)=>{const [x,y]=pos[i],sill=y+66,c=S.uid('c'+i);
-    s+=`<clipPath id="${c}"><rect x="${x-110}" y="${sill-220}" width="220" height="220"/></clipPath><g clip-path="url(#${c})"><g transform="translate(${x} ${sill-10})">${g('n n'+i,0,0,g('cheer',0,20,neighbour(N[i])))}</g></g>`;});
-  pos.forEach(([x,y])=>{const sill=y+66;s+=rc(x-76,sill-4,152,16,P,5,4)+p(`M${x-60} ${sill+16}l8 10M${x+60} ${sill+16}l-8 10`,'none',5)});
-  const say=[[2,70,232,-9],[1,322,58,8],[4,66,408,7],[0,70,50,-6],[3,326,238,-8],[5,320,414,6]];
-  say.forEach(([i,x,y,r],k)=>{s+=g('say s'+i,x,y,bubble(x,y,N[i].say,r,26,k%2?P:WH))});
-  S.put(s);
-  order.forEach((i,k)=>{const t=250+k*270;
-    S.tl('.l'+i,[[0,null,0],[t,null,0],[t+60,null,1]]);
-    S.tl('.n'+i,[[0,'translate(0px,190px)'],[t+40,'translate(0px,190px)'],[t+240,'translate(0px,-14px) scale(.96,1.06)'],[t+350,'translate(0px,4px) scale(1.04,.96)'],[t+430,'']],'ease-out');
-    S.tl('.s'+i,[[0,'scale(0)',0],[t+320,'scale(0)',0],[t+440,'scale(1.3)',1],[t+540,'scale(1)',1]]);
-    S.after(t+100,()=>S.sfx('pop'));});
-  S.loop('.al',['rotate(14deg)','rotate(-16deg)'],280,2000,{stag:90});
-  S.loop('.ar',['rotate(-14deg)','rotate(16deg)'],280,2100,{stag:90});
-  S.loop('.cheer',['translate(0px,0px)','translate(0px,-9px)'],340,2000,{stag:130});
-  S.loop('.say',['scale(1) rotate(-3deg)','scale(1.1) rotate(3deg)'],520,2200,{stag:170});
-  S.after(1900,()=>{S.sfx('crowd');S.glit(195,300,90,1.4)});
-},()=>({bg:'linear-gradient(#0f0c22,#2a1646 60%,#43203a)',dot:'rgba(255,255,255,.12)',vh:560}));
 
 /* ===== 6 tattoo: a heart with a crown gets tattooed onto a flexed arm ===== */
 add('tattoo',['odd_06'],S=>{
-  const hx=t=>272+4.1*16*Math.pow(Math.sin(t),3),hy=t=>416-4.1*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+  const hx=t=>272+2.7*16*Math.pow(Math.sin(t),3),hy=t=>416-2.7*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
   const heartPts=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI*2;heartPts.push([hx(t),hy(t)])}
-  const crownPts=[[238,356],[230,312],[254,334],[272,302],[290,334],[314,312],[306,356],[272,350],[238,356]];
+  const crownPts=[[238,356],[230,312],[254,334],[272,302],[290,334],[314,312],[306,356],[272,350],[238,356]].map(([x,y])=>[272+(x-272)*.66,378+(y-356)*.66]);
   const path=heartPts.concat(crownPts);
   const dOf=a=>a.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')+'Z';
-  let ink='';path.forEach((q,i)=>{if(!i||i===heartPts.length)return;const a=path[i-1];ink+=g('ink',0,0,p(`M${a[0]} ${a[1]}L${q[0]} ${q[1]}`,'none',6.5))});
-  const arm=p('M470 300C420 296 390 318 370 318C340 262 270 232 215 262C185 280 172 325 160 355C148 335 146 290 150 232C178 225 196 198 190 170C202 140 186 108 160 104C150 82 120 80 108 94C88 82 64 96 66 116C46 124 44 156 60 168C52 190 62 214 80 228C58 285 22 345 28 420C32 488 80 520 132 508C200 535 290 530 350 505C390 495 430 505 470 515Z',SK,8);
-  const lines=p('M80 228Q115 245 150 232','none',5)+p('M108 94Q112 122 134 128M66 116Q82 140 108 136M160 104Q156 128 134 128','none',4.5)+p('M60 168Q90 185 118 170Q135 150 160 160Q178 172 160 190Q140 200 122 192','none',5)+
-    p('M160 355Q175 385 200 388M370 318Q352 345 356 368M90 440Q105 470 150 472','none',4.5)+p('M45 400Q45 330 85 265','none',9,'#fbd2b3')+p('M205 285Q240 255 290 268','none',9,'#fbd2b3')+p('M140 505Q230 520 340 496','none',8,SK2)+
-    p('M66 372l6 -12M76 392l8 -11M62 398l5 -12M160 500l4 -13M178 505l5 -12','none',3);
-  const flex=g('pop',450,420,g('flex',450,420,stick(arm)+lines+g('fill',272,400,p(dOf(heartPts),P,0)+p('M233 385Q232 368 250 366','none',7,'#fff'))+g('crownf',272,330,p(dOf(crownPts),Y,0))+ink+
-    g('banner',272,474,p('M200 456L215 476L198 495L236 490H312L350 495L334 476L348 456L312 462Q272 452 236 462Z',WH,4.5)+tx(272,486,'YOU',30,K))));
+  let ink='';path.forEach((q,i)=>{if(!i||i===heartPts.length)return;const a=path[i-1];ink+=g('ink',0,0,p(`M${a[0]} ${a[1]}L${q[0]} ${q[1]}`,'none',5))});
+  const arm=`<image href="scenes/img/o_arm.webp" x="-130" y="70" width="700" height="479"/>`;
+  const flex=g('pop',450,420,g('flex',450,420,arm+g('fill',272,400,p(dOf(heartPts),P,0)+p('M247 398Q246 388 257 386','none',5,'#fff'))+g('crownf',272,330,p(dOf(crownPts),Y,0))+ink+
+    g('banner',272,470,'<g transform="translate(92 162) scale(.66)">'+p('M200 456L215 476L198 495L236 490H312L350 495L334 476L348 456L312 462Q272 452 236 462Z',WH,4.5)+tx(272,486,'YOU',30,K)+'</g>')));
   /* machine: needle tip at 0,0 */
-  const machine=stick(p('M0 0L12 -18','none',5,SV)+`<g transform="rotate(38)">`+rc(-9,-60,18,36,SV,4,4)+rc(-24,-118,48,64,'#3b3942',5,9)+el(-2,-132,22,15,P,4.5)+el(16,-105,13,19,'#8d8b93',4)+ci(16,-105,5,Y,2.5)+p('M-22 -120Q-55 -150 -30 -175','none',6)+'</g>'+
-    p('M38 -46C62 -66 92 -60 102 -82C125 -108 165 -100 172 -75C180 -48 150 -26 122 -28C105 -10 72 -6 60 -20C40 -18 28 -34 38 -46Z','#2b2930',6)+p('M62 -44Q80 -52 96 -42M76 -26Q90 -32 104 -28','none',4,'#77717f')+limb('M150 -82Q230 -150 300 -170','#2b2930',50));
+  const machine=`<image href="scenes/img/o_machine.webp" x="-64" y="-287" width="320" height="320"/>`;
   S.put(rays(230,400,P,.22)+flex+g('mach',0,0,g('buzz',0,0,machine))+g('zz',330,190,tx(318,200,'BZZZZ',38,K,'Permanent Marker','transform="rotate(12 318 190)"'))+
     [[55,60,16],[345,120,13],[360,560,18],[30,575,12],[260,190,10]].map(a=>tw(...a,P)).join(''));
   S.twinkle();spin(S,40000);
@@ -380,44 +296,6 @@ add('kevin',['odd_09'],S=>{
   S.after(1780,()=>S.sfx('pop'));S.after(3100,()=>{S.sfx('crowd');S.glit(195,200,100,1.5)});
 },()=>({bg:'linear-gradient(#4a0d2e,#b8105f)',dot:'rgba(0,0,0,.28)'}));
 
-/* ===== 10 table: slapped table says thank you ===== */
-add('table',['odd_10'],S=>{
-  const WD='#c9844a',WD2='#9a5c2e';
-  const shoe=(x,f)=>`<g transform="translate(${x} 575) scale(${f} 1)">${p('M-20 -20Q4 -26 12 -8Q44 -8 44 10Q44 18 32 18H-20Q-28 0 -20 -20Z',P,6)}${p('M-22 10H42','none',7,WH)}</g>`;
-  const table=g('bow',195,575,g('squash',195,575,stick(
-    limb('M112 350Q100 300 92 345',WD2,1,0)+limb('M105 420Q70 500 110 562',WD2,30)+limb('M285 420Q320 500 280 562',WD2,30)+shoe(108,-1)+shoe(282,1)+
-    p('M42 322L78 272H312L348 322Z',WD,7)+p('M42 322H348V350H42Z',WD2,7)+p('M58 348H332L322 468Q195 488 68 468Z',WD,7))+
-    p('M100 284Q180 276 250 290M88 300Q120 296 150 304M250 308Q290 300 312 308','none',3,WD2)+p('M70 360v92M320 360v92','none',4,WD2)+
-    g('eyes',195,394,[150,240].map((x,i)=>el(x,394,31,35,WH,6)+ci(x+(i?-6:6),398,14,K,0)+ci(x+(i?-10:2),391,5,WH,0)+ci(x+(i?-2:10),404,2.5,WH,0)+p(`M${x-28} ${352-i*0}Q${x} 336 ${x+28} 350`,'none',7)).join(''))+
-    g('happy',195,394,[150,240].map(x=>el(x,394,33,37,WD,0)+p(`M${x-27} 400Q${x} 366 ${x+27} 400`,'none',8)+p(`M${x-28} 352Q${x} 336 ${x+28} 350`,'none',7)).join(''))+
-    g('mouth',195,445,p('M150 436Q195 448 240 436Q232 478 195 478Q158 478 150 436Z',K,5)+p('M172 468Q195 452 220 468Q195 482 172 468Z',P,0)+p('M158 442H232','none',9,WH))+
-    el(108,436,20,11,P,0,K,'opacity=".65"')+el(282,436,20,11,P,0,K,'opacity=".65"')));
-  /* the slapping hand, flat on the table at its rest point */
-  const hand=g('hand',195,300,stick(limb('M318 204Q380 150 520 40','#26232a',60)+limb('M296 224L330 196',SK,42)+
-    p('M150 292C130 290 130 272 152 270L212 252Q205 232 224 232L262 238Q320 196 340 216Q362 244 314 278Q290 300 244 302L162 312Q140 312 144 298Q126 292 150 292Z',SK,7))+
-    p('M150 292L220 282M162 312L232 298M152 270L218 264','none',4)+[[146,282],[141,300],[156,310]].map(([x,y])=>el(x,y,9,5,K,0)).join('')+p('M300 204L346 250','none',13,SV)+p('M300 204L346 250','none',4,K,'style="stroke-dasharray:2px 10px"'));
-  S.put(rays(195,400,P,.2)+el(195,590,165,16,'rgba(18,16,18,.25)',0)+table+
-    g('impact',195,292,p('M92 282L40 262M104 250L68 208M292 250L332 210M300 284L356 268M150 240L138 196','none',8))+
-    g('smack',92,190,p(starD(92,196,76,46,11),Y,5)+tx(92,210,'SLAP!',37,K,'Rubik Dirt','transform="rotate(-10 92 196)"'))+
-    hand+g('thanks',190,185,bubble(190,185,'thank you!',-4,44))+
-    [[30,120,16],[358,130,13],[30,470,14],[364,480,18]].map(a=>tw(...a,P)).join(''));
-  S.twinkle();spin(S,40000);
-  S.tl('.hand',[[0,'translate(260px,-330px) rotate(-30deg)',1],[360,'translate(150px,-300px) rotate(-42deg)',1],[500,'translate(0px,8px)',1],[950,'translate(0px,8px)',1],[1250,'translate(300px,-260px) rotate(20deg)',0]],'ease-in');
-  S.tl('.squash',[[0,''],[500,''],[570,'scale(1.16,.78)'],[700,'scale(.93,1.09)'],[810,'scale(1.04,.97)'],[900,'']]);
-  shake(S,500,10);
-  S.tl('.impact',[[0,'scale(.7)',0],[495,'scale(.7)',0],[540,'scale(1)',1],[950,'scale(1.15)',0]]);
-  S.tl('.smack',[[0,'scale(0)',0],[500,'scale(.3)',0],[620,'scale(1.2) rotate(6deg)',1],[1100,'scale(1)',1],[1300,'scale(.8)',0]]);
-  /* pause. Then the face wakes up */
-  S.tl('.eyes',[[0,'scale(1,0)',0],[1500,'scale(1,0)',0],[1620,'scale(1,1.2)',1],[1720,'scale(1,1)',1],[1950,'scale(1,.1)',1],[2030,'scale(1,1)',1]]);
-  S.tl('.mouth',[[0,'scale(0)',0],[1800,'scale(0)',0],[1950,'scale(1.2)',1],[2040,'scale(1)',1]]);
-  S.tl('.happy',[[0,null,0],[2380,null,0],[2400,null,1]]);
-  pop(S,'.thanks',2300,7);
-  S.tl('.bow',[[0,''],[2350,''],[2700,'translate(0px,10px) rotate(-9deg) scale(1.03,.86)'],[3150,'translate(0px,10px) rotate(-9deg) scale(1.03,.86)'],[3450,'rotate(2deg) scale(.99,1.02)'],[3600,'']]);
-  if(!S.rm)S.q('.happy').forEach(e=>S.A(e,[{opacity:1},{opacity:1,offset:.45},{opacity:0,offset:.5},{opacity:0,offset:.95},{opacity:1}],{duration:3400,delay:3600,iterations:Infinity}));
-  S.loop('.bow',['rotate(0deg) scale(1,1)','rotate(0deg) scale(1,1)','rotate(-7deg) scale(1.02,.9)','rotate(0deg) scale(1,1)'],3000,4200,{alt:false});
-  S.loop('.thanks',['translate(0px,0px) rotate(-2deg)','translate(0px,-9px) rotate(3deg)'],800,2700);
-  S.after(500,()=>{S.sfx('hit');S.glit(195,300,60,1.2)});S.after(2300,()=>S.sfx('pop'));
-},()=>({bg:'linear-gradient(#ece8dc,#ffd0e6)'}));
 
 /* ===== 11 harness: the bear flicks on the party light and dances ===== */
 add('harness',['odd_11'],S=>{
