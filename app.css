@@ -280,6 +280,7 @@ input.miss{border-color:var(--pink);background:#ffd3e8}
 .bigbox svg{margin:0 auto}
 .bigbox .tick{stroke-dasharray:110;stroke-dashoffset:110;transition:stroke-dashoffset .22s}
 .bigbox[aria-pressed=true] .tick{stroke-dashoffset:0}
+.freply{font-family:'Permanent Marker',cursive;font-size:27px;line-height:1.2;margin-top:14px;padding:10px 8px;background:var(--pink);rotate:-2deg;box-shadow:3px 4px 0 #000;overflow-wrap:anywhere}
 .strip.boo{top:34%;font-size:46px;z-index:2}
 .claim{margin-top:14px}
 .claimb{display:block;width:100%;min-height:58px;padding:8px 10px;background:var(--ink);color:var(--white);font-family:Anton,Impact,sans-serif;font-size:26px;letter-spacing:1px;line-height:1.15;box-shadow:4px 5px 0 #ff1f8f;transform:rotate(-1.2deg);overflow-wrap:anywhere}

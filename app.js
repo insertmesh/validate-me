@@ -3,6 +3,8 @@
 /* ---------- content and files ---------- */
 const packed=!!document.querySelector('meta[name="vm-packed"]'); /* website: the pictures are encrypted */
 let C=null,PACK=null,S=null;
+/* the animation page (gallery.html) plays in this app: nothing is read from or written to the saved goals */
+const GALLERY=!packed&&new URLSearchParams(location.search).has('gallery');
 const IMG={},VOICES={};
 let PHOTOS=[];
 
@@ -347,7 +349,7 @@ function giftPhotos(g,t,card){
 }
 
 /* ---------- celebrations ---------- */
-const ROTA=[0,'tabloid',1,'cert',2,'dog','sam']; /* one after the other, so never the same twice in a row */
+const ROTA=[0,'tabloid',1,'cert',2,'dog','sam']; /* the text celebrations; 'sam' carries Samuel's own lines */
 let samNo=0;
 const fit=(n,t,a,b,c)=>n.style.fontSize=(t.length>60?c:t.length>36?b:a)+'px';
 /* shrink until the words fit their space */
@@ -413,17 +415,20 @@ function cleanTrack(t){
     milestones:Array.isArray(t.milestones)?t.milestones.map(String):[],
     opened:!!t.opened,claimed:!!t.claimed,finished:!!t.finished,day:typeof t.day==='string'?t.day:today()});
 }
+const strings=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];
+const cleanDeck=d=>({q:strings(d&&d.q),last:strings(d&&d.last),known:strings(d&&d.known)});
 function loadState(){
   let raw=null,o=null;
-  try{raw=localStorage.getItem(KEY);o=JSON.parse(raw)}catch(e){try{localStorage.setItem(KEY+'.broken',raw)}catch(x){}}
+  try{raw=GALLERY?null:localStorage.getItem(KEY);o=JSON.parse(raw)}catch(e){try{localStorage.setItem(KEY+'.broken',raw)}catch(x){}}
   if(!isObj(o))o={};
   S={v:2,tracks:(Array.isArray(o.tracks)?o.tracks:[]).map(cleanTrack).filter(Boolean),
     deleted:Array.isArray(o.deleted)?o.deleted:[],bags:isObj(o.bags)?o.bags:{},last:isObj(o.last)?o.last:{},
-    rot:Number.isInteger(o.rot)&&o.rot>=0?o.rot:0,turn:Number.isInteger(o.turn)?o.turn:0,sinceSam:Number.isInteger(o.sinceSam)?o.sinceSam:0,sound:o.sound!==false,
+    rot:Number.isInteger(o.rot)&&o.rot>=0?o.rot:0,sound:o.sound!==false,
+    deck:cleanDeck(o.deck),sceneAt:isObj(o.sceneAt)?o.sceneAt:{},
     lastSeen:typeof o.lastSeen==='string'?o.lastSeen:null};
   soundOn=S.sound;
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(GALLERY)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 /* mixed bag: nothing repeats until everything was used */
@@ -438,7 +443,8 @@ function draw(name,ids){
 const byId={},fillById={};
 const line=(name,list)=>byId[draw(name,list.map(l=>l.id))];
 const samPool=()=>C.pools.step.filter(l=>l.s);
-const mixPool=()=>[...C.pools.step.filter(l=>!l.s),...C.pools.you,...C.pools.ref,...C.pools.odd];
+/* lines for the celebrations without their own drawing */
+const genericPool=()=>[...C.pools.step.filter(l=>!l.s),...C.pools.you].filter(l=>!sceneFor(l.id));
 
 /* n small steps: none twice, and none that another open track already uses while enough are left */
 function pickFillers(n,own){
@@ -788,7 +794,10 @@ function openCell(t,c,btn,label,k){
       t.finished=false;save();paintGrid();buildReward();later(close,220);return;
     }
     save();SFX.squeak();
-    later(()=>{box.remove();ticked(t,c,btn)},260);
+    later(()=>{
+      const go=()=>{box.remove();ticked(t,c,btn)};
+      if(c.r!=null)go();else fillerReply(box,slip,fillById[c.f].reply,go);
+    },260);
   });
 }
 /* the last star with a present: it does not wait for her */
@@ -812,25 +821,87 @@ function kidsOnScreen(){
   const a=f.getBoundingClientRect(),p=phone.getBoundingClientRect();
   return a.top<p.bottom&&a.bottom>p.top;
 }
-function nextKind(real){
-  const all=[...ROTA,...scenes().filter(s=>!(s.lines||[]).length).map(s=>'scene:'+s.id)];
-  S.sinceSam++;
-  for(;;){
-    const k=all[S.rot++%all.length];
-    if(k==='sam'&&(!real||S.sinceSam<8||!samPool().length||kidsOnScreen()))continue;
-    if(k==='sam')S.sinceSam=0;
-    return k;
+/* ---------- the deck: every tick takes the next moment, none returns before all were used ----------
+   A moment is a scene with its own line(s), a sincere line, one of Samuel's lines, or a "generic" one
+   (a text celebration or a scene for any line). One shuffled deck for all goals, kept in the state. */
+const SECTION={stars:'stars',stars2:'stars',memes:'memes',silly:'silly',life:'life'};
+const GAP=20; /* what was played last does not open the next deck */
+function moments(){
+  const m=new Map();
+  for(const s of scenes()){
+    const sec=SECTION[sceneFile[s.id]]||null,kind='scene:'+s.id;
+    if(!(s.lines||[]).length){m.set('g:'+kind,{kind,sec,generic:true});continue}
+    const own=s.lines.filter(id=>byId[id]),rest=own.filter(id=>!id.startsWith('real_'));
+    own.filter(id=>id.startsWith('real_')).forEach(id=>m.set('r:'+id,{kind,sec,line:id,real:true}));
+    if(rest.length)m.set('s:'+s.id,{kind,sec,lines:rest});
   }
+  ROTA.filter(k=>k!=='sam').forEach(k=>m.set('g:'+k,{kind:k,generic:true}));
+  samPool().forEach(l=>m.set('sam:'+l.id,{kind:'sam',line:l.id}));
+  return m;
 }
-/* every other reply is one about her stars or an offbeat one */
-function replyLine(compliments){
-  S.turn++;
-  if(S.turn%2)return line('stars',[...C.pools.ref,...C.pools.odd]);
-  return compliments?line('compliments',C.pools.you):line('mix',[...C.pools.step.filter(l=>!l.s),...C.pools.you]);
+/* rules while dealing: no two generic in a row, no two from one scene section in a row, sincere ones spread
+   evenly, the last GAP played not among the first GAP. The best of up to 200 deals wins (normally perfect). */
+function dealDeck(m,last){
+  const keys=[...m.keys()],n=keys.length,gap=Math.min(GAP,n>>1);
+  const late=new Set(last.slice(-gap)),before=m.get(last[last.length-1]);
+  const group=k=>{const x=m.get(k);return x.generic?'generic':x.sec||k};
+  let best=null,bestBad=Infinity;
+  for(let turn=0;turn<200&&bestBad;turn++){
+    const real=shuffle(keys.filter(k=>m.get(k).real)),rest=shuffle(keys.filter(k=>!m.get(k).real));
+    const slots=new Set(real.map((_,i)=>Math.floor((i+.3+Math.random()*.4)*n/real.length)));
+    const realSecs=new Set(real.map(k=>m.get(k).sec).filter(Boolean));
+    const out=[];let prev=before,bad=0;
+    while(out.length<n){
+      const i=out.length,from=(slots.has(i)&&real.length)||!rest.length?real:rest;
+      const fits=k=>{const x=m.get(k);
+        return !(prev&&prev.generic&&x.generic)&&!(prev&&x.sec&&x.sec===prev.sec)&&!(i<gap&&late.has(k))
+          &&!(from===rest&&slots.has(i+1)&&realSecs.has(x.sec))};
+      let ok=from.filter(fits),src=from;
+      if(!ok.length){src=from===real?rest:real;ok=src.filter(fits)}
+      if(!ok.length){src=from;ok=from;bad++}
+      /* the fuller a section still is, the sooner it gets its turn: nothing piles up at the end */
+      const left={};src.forEach(k=>left[group(k)]=(left[group(k)]||0)+1);
+      const weight=ok.map(k=>left[group(k)]);
+      let r=Math.random()*weight.reduce((a,b)=>a+b,0),j=0;
+      while(j<ok.length-1&&(r-=weight[j])>0)j++;
+      const k=ok[j];src.splice(src.indexOf(k),1);out.push(k);prev=m.get(k);
+    }
+    if(bad<bestBad){best=out;bestBad=bad}
+  }
+  return best;
+}
+/* a generic moment's words: all used once before one returns; a compliments goal prefers the ones about her */
+function genericLine(compliments){
+  const ids=genericPool().map(l=>l.id);
+  if(compliments){
+    const you=new Set(C.pools.you.map(l=>l.id)),bag=strings(S.bags.gen).filter(id=>ids.includes(id));
+    const i=bag.map(id=>you.has(id)).lastIndexOf(true);
+    if(i>=0){bag.push(...bag.splice(i,1));S.bags.gen=bag}
+  }
+  return byId[draw('gen',ids)];
+}
+function nextMoment(t){
+  const m=moments(),D=S.deck;
+  D.q=D.q.filter(k=>m.has(k));
+  if(!D.q.length){D.q=dealDeck(m,D.last);D.known=[...m.keys()]}
+  else{ /* moments added by an update slip into the running deck */
+    for(const k of m.keys())if(!D.known.includes(k)){D.known.push(k);D.q.splice(Math.random()*(D.q.length+1)|0,0,k)}
+  }
+  const kids=kidsOnScreen(),free=k=>!(kids&&m.get(k).kind==='sam');
+  let i=D.q.findIndex(free);
+  if(i<0){ /* only Samuel's lines left, and the children are on screen: they wait, the next deck starts */
+    D.q.push(...dealDeck(m,D.last).filter(k=>!D.q.includes(k)));D.known=[...m.keys()];i=D.q.findIndex(free);
+  }
+  const key=D.q.splice(i,1)[0],x=m.get(key);
+  D.last=[...D.last,key].slice(-GAP);
+  let entry;
+  if(x.line)entry=byId[x.line];
+  else if(x.lines){const n=S.sceneAt[key]|0;entry=byId[x.lines[n%x.lines.length]];S.sceneAt[key]=n+1}
+  else entry=genericLine(t.compliments);
+  return {key,kind:x.kind,entry};
 }
 function ticked(t,c,btn){
   if(cur!==t)return;
-  const real=c.r!=null;
   paintGrid();
   clearCele();
   tickBurst(btn);
@@ -841,15 +912,24 @@ function ticked(t,c,btn){
     return;
   }
   buildReward();
-  let kind=nextKind(real);
-  const entry=real?(kind==='sam'?line('sam',samPool()):replyLine(false))
-    :t.compliments?replyLine(true):{text:fillById[c.f].reply};
+  const {kind,entry}=nextMoment(t);
+  S.rot++;
   save();
   celebrate(kind,entry);
 }
+/* a small step answers on its own card first; a tap skips */
+function fillerReply(box,slip,text,go){
+  let gone=false;
+  const end=()=>{if(!gone&&box.isConnected){gone=true;go()}};
+  const r=el('div','freply');r.textContent=text;slip.querySelector('.in').appendChild(r);
+  slam(r,0,300);
+  box.addEventListener('click',e=>{e.stopPropagation();end()},{capture:true});
+  later(end,1600);
+}
 
 /* ---------- animated scenes (scenes/*.js, see scenes/README.md) ---------- */
-const SCENE_FILES=['scenes/stars.js','scenes/silly.js'];
+const SCENE_FILES=['scenes/stars.js','scenes/stars2.js','scenes/memes.js','scenes/silly.js','scenes/life.js'];
+const sceneFile={}; /* scene id -> name of the file it came from */
 const loadScript=src=>new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=()=>res();document.head.appendChild(s)});
 const scenes=()=>(window.SCENES||[]).filter(s=>s&&s.id&&typeof s.play==='function');
 const sceneFor=id=>id?scenes().find(s=>Array.isArray(s.lines)&&s.lines.includes(id)):null;
@@ -879,7 +959,7 @@ function runScene(scene,c,entry){
 window.playScene=(id,lineId)=>{
   const s=scenes().find(x=>x.id===id);
   if(!s||!C)return 'no such scene: '+scenes().map(x=>x.id).join(', ');
-  const l=byId[lineId||(s.lines||[])[0]]||pick(mixPool().filter(x=>!sceneFor(x.id)));
+  const l=byId[lineId||(s.lines||[])[0]]||pick(genericPool());
   initAudio();clearCele();celebrate('scene:'+id,l);
   return l.text;
 };
@@ -1372,8 +1452,29 @@ function askCode(){
   });
 }
 const MIME={webp:'image/webp',jpeg:'image/jpeg',jpg:'image/jpeg',png:'image/png'};
+/* ---------- what gallery.js drives: one row per animation and line ---------- */
+function openGallery(){
+  start.classList.add('hide');started=true;preloadDrawings();
+  const t=S.tracks.find(x=>!x.kids)||S.tracks[0];if(t)openTrack(t);
+  const names={0:'sticker',1:'rip',2:'crown',tabloid:'tabloid',cert:'certificate',dog:'dog'};
+  const sample=i=>{const p=genericPool();return p[i%p.length].id};
+  const rows=[];let n=0;
+  for(const s of scenes()){
+    const file=sceneFile[s.id],kind='scene:'+s.id;
+    if((s.lines||[]).length)s.lines.filter(id=>byId[id]).forEach(id=>rows.push({id,line:id,kind,file}));
+    else rows.push({id:kind,line:sample(n++),kind,file});
+  }
+  ROTA.filter(k=>k!=='sam').forEach(k=>rows.push({id:'format:'+names[k],line:sample(n++),kind:k}));
+  samPool().forEach(l=>rows.push({id:l.id,line:l.id,kind:'sam'}));
+  window.vmGallery={
+    rows:rows.map(r=>Object.assign({text:byId[r.line].text},r)),
+    play(row){initAudio();clearCele();celebrate(row.kind,byId[row.line])},
+    stop(){clearCele()},
+    speaking:()=>!!voiceSrc
+  };
+}
 async function boot(){
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&!GALLERY)navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(packed){
     PACK=await loadPack().catch(()=>null);
     if(!PACK&&locked&&!localStorage.getItem('vm.skip'))PACK=await askCode();
@@ -1391,7 +1492,10 @@ async function boot(){
   PHOTOS=[...C.roles.foot,...C.roles.me,C.roles.side].filter((k,i,a)=>a.indexOf(k)===i).map(k=>IMG[k]).filter(Boolean);
   Object.values(C.pools).forEach(p=>p.forEach(l=>byId[l.id]=l));
   C.fill.forEach(f=>fillById[f.id]=f);
-  for(const src of SCENE_FILES)await loadScript(src);
+  for(const src of SCENE_FILES){
+    await loadScript(src);
+    scenes().forEach(s=>{if(!sceneFile[s.id])sceneFile[s.id]=src.slice(7,-3)});
+  }
   loadState();syncTracks();daily();save();
   if(packed&&!PACK&&locked){
     const b=$('#pics');b.classList.remove('hide');
@@ -1399,10 +1503,11 @@ async function boot(){
   }
   showSound();buildWall();renderCards();buildStart();
   requestAnimationFrame(loop);
+  if(GALLERY)openGallery();
 }
 /* the app can stay open for days on a phone: a new day brings its new small step */
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible'||!C||!daily())return;
+  if(GALLERY||document.visibilityState!=='visible'||!C||!daily())return;
   save();clearCele();
   if(cur)openTrack(cur);else renderCards();
   if(started&&S.lastSeen!==today())greet(0);
