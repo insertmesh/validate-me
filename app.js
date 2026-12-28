@@ -86,17 +86,21 @@ function ransom(node,text,perLetter=true){
 const slam=(n,delay=0,d=380)=>anim(n,[{opacity:0,transform:'scale(2.6)'},{opacity:1,transform:'scale(.82,.9)',offset:.55},{transform:'scale(1.12,.94)',offset:.75},{opacity:1,transform:'scale(1)'}],{duration:d,delay,easing:'ease-in'});
 
 /* ---------- sound and voice ---------- */
+const LOUD=2.15; /* overall volume of the effects */
 let ac,master,duckG,voiceBus,dist,noiseBuf,soundOn=true,riffBus=null;
 function initAudio(){
-  if(ac){if(ac.state!=='running')ac.resume();return}
+  if(ac){wakeAudio();return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  ac=new AC();
-  const lim=ac.createDynamicsCompressor();
-  lim.threshold.value=-12;lim.knee.value=4;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.2;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  ac=new AC();clock={still:0,t:-1};
+  /* soft limit without memory: one broken value cannot silence everything after it (a compressor stays silent) */
+  const lim=ac.createGain(),clip=ac.createWaveShaper(),cc=new Float32Array(2049);
+  for(let i=0;i<2049;i++)cc[i]=.8*Math.tanh((i/1024-1)*4/.8);
+  clip.curve=cc;lim.gain.value=LOUD/4;lim.connect(clip);
   master=ac.createGain();duckG=ac.createGain();voiceBus=ac.createGain();
   master.gain.setValueAtTime(0,ac.currentTime);
   master.gain.linearRampToValueAtTime(soundOn?.55:0,ac.currentTime+.25);
-  master.connect(duckG);duckG.connect(lim);lim.connect(ac.destination);
+  master.connect(duckG);duckG.connect(lim);clip.connect(ac.destination);
   voiceBus.gain.value=.95;voiceBus.connect(ac.destination);
   dist=ac.createWaveShaper();
   const c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.tanh(x*6)}
@@ -105,9 +109,23 @@ function initAudio(){
   const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   /* iPhone: a silent blip inside the first tap opens this one audio path for everything later */
   const s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,22050);s.connect(ac.destination);s.start(0);
+  /* inaudible noise that never stops: Safari does not put the sound output to sleep between two effects */
+  const k=ac.createBufferSource(),kg=ac.createGain();k.buffer=noiseBuf;k.loop=true;kg.gain.value=.00005;k.connect(kg);kg.connect(ac.destination);k.start(0);
   ac.resume();
 }
-['touchend','click'].forEach(n=>addEventListener(n,()=>{if(ac&&ac.state!=='running')ac.resume()},{capture:true,passive:true}));
+/* a watch checks twice a second whether the sound clock runs. If it stands still (Safari), the next tap starts
+   the sound again from scratch, inside that tap */
+let clock={still:0,t:-1};
+setInterval(()=>{if(!ac)return;clock.still=ac.currentTime===clock.t?clock.still+1:0;clock.t=ac.currentTime},500);
+function wakeAudio(){
+  if(!ac)return;
+  if(clock.still>1){
+    const old=ac;stopVoice();ac=null;riffBus=null;for(const k in buffers)delete buffers[k];
+    try{old.close()}catch(e){}
+    initAudio();
+  }else if(ac.state!=='running')ac.resume();
+}
+['touchend','click'].forEach(n=>addEventListener(n,wakeAudio,{capture:true,passive:true}));
 
 const buffers={};
 let voiceSrc=null,voiceTurn=0;

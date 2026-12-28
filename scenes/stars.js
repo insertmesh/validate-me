@@ -238,121 +238,17 @@ add('yungblud',['ref_04','ref_05'],ctx=>{
 /* helpers */
 const spot=(x,y,w,a)=>G(a,x,y,`<polygon points="${x-14},${y} ${x+14},${y} ${x+w},844 ${x-w},844" fill="#fff" opacity=".13"/>`+C(x,y,22,CREAM,`stroke="${INK}" stroke-width="5"`));
 /* =================== 4. Vienna night =================== */
-add('bibiza',['ref_08'],()=>{
-  let wheel=C(195,180,158,'none',`stroke="${CREAM}" stroke-width="7"`)+C(195,180,136,'none',`stroke="${CREAM}" stroke-width="3"`),cabins='';
-  for(let i=0;i<12;i++){const a=i*Math.PI/6,x=f(195+Math.cos(a)*158),y=f(180+Math.sin(a)*158);
-    wheel+=Ln(`195,180 ${x},${y}`,2.5,'#b9b4c8')+C(x,y,5,GOLD);
-    cabins+=`<g transform="translate(${x} ${y})">`+G('cabin',0,0,R(-17,2,34,28,RED,`stroke="${INK}" stroke-width="3" rx="4"`)+B('-21,5 0,-6 21,5',CREAM,`stroke="${INK}" stroke-width="3"`)+R(-11,10,9,10,GOLD)+R(3,10,9,10,GOLD))+'</g>'}
-  const wheelArt=G('wheel',195,180,wheel+cabins)+C(195,180,16,PINK,`stroke="${INK}" stroke-width="4"`)+limb([[195,190],[120,420]],[10,14],'#8e96a6')+limb([[195,190],[270,420]],[10,14],'#8e96a6');
-  /* the elegant row: flat silhouettes in suits; first looking away, then the sunglasses turn to you */
-  const rim=`stroke="${PINK}" stroke-width="3.5"`,dark='#0d0a12';
-  const glasses=B('-27,-9 -5,-11 -4,3 -15,10 -25,5','#e9f6ff',`stroke="${WHITE}" stroke-width="2"`)+B('5,-11 27,-9 25,5 15,10 4,3','#e9f6ff',`stroke="${WHITE}" stroke-width="2"`)+Ln('-6,-6 6,-6',3,WHITE)+Ln('-21,-3 -14,-6',3,PINK)+Ln('10,-3 17,-6',3,PINK);
-  const heads=[['-30,-10 -26,-36 0,-44 28,-36 30,-10 24,18 0,34 -24,18',''],['-44,30 -38,-24 0,-48 38,-24 44,30 22,20 0,34 -22,20',''],['-30,-8 -30,-30! -34,-52! 34,-52! 30,-30! 30,-8 24,18 0,34 -24,18',''],['-30,-10 -28,-30 -6,-58 10,-46 30,-36 30,-10 24,18 0,34 -24,18','']];
-  const suits=heads.map((h,i)=>{const x=52+i*95,y=318+(i%2)*16;
-    return G('suit'+i,x,y+200,T(x,y,0,1,
-      B('-46,78 -20,42 20,42 46,78 52,230 -52,230',dark,rim)+B('-13,42 0,86 13,42',CREAM)+B('-8,44 0,50 8,44 8,56 0,50 -8,56',i%2?PINK:RED)+R(-9,22,18,24,dark)+
-      G('turn'+i,0,30,G('face'+i,0,0,B(h[0],dark,rim)+glasses)+G('rear'+i,0,0,B(h[0],dark,rim)+Ln('30,-6 40,4 30,8',3.5,PINK),'opacity="0"'))))}).join('');
-  const art=V(G('wheelin',195,180,wheelArt)+
-    B('0,430 40,430 40,402 62,402 74,380 86,402 120,402 120,430 270,430 270,406 300,406 318,366 336,406 390,406 390,540 0,540','#0e0b14',`stroke="${PINK}" stroke-width="2"`)+
-    suits+sparks([[30,30,13],[362,40,16],[20,200,10],[372,230,11],[90,8,9],[310,6,10]]))+
-    hero('a','bibiza',195,'',500)+
-    V(word('q',60,150,-12,40,GOLD,INK,'WER?!'));
-  return{art,bg:R(0,0,390,844,'#1d1640')+[[40,300],[330,330],[70,200],[350,190],[200,260],[20,420],[370,440]].map(p=>spark(p[0],p[1],7)).join('')+C(330,250,34,'#fff3c4')+C(344,240,30,'#1d1640'),go(s){
-    s.A('wheelin',[{opacity:0,transform:'scale(.6) rotate(-60deg)'},{opacity:1,transform:'none'}],900);
-    s.loop('wheel',[tr(0,0,0),tr(0,0,360)],16000,0,{easing:'linear'});
-    s.loop('cabin',[tr(0,0,0),tr(0,0,-360)],16000,0,{easing:'linear'});
-    slam(s,'a',200);s.shake(620,.7);
-    for(let i=0;i<4;i++){const d=800+i*380;
-      s.A('suit'+i,[tr(0,360),tr(0,-14),tr()],{duration:500,delay:i*90});
-      s.A('face'+i,[{opacity:0},{opacity:0,offset:.49},{opacity:1,offset:.5},{opacity:1}],{duration:320,delay:d});
-      s.A('rear'+i,[{opacity:1},{opacity:1,offset:.49},{opacity:0,offset:.5},{opacity:0}],{duration:320,delay:d});
-      s.A('turn'+i,[tr(0,0,0),tr(0,0,0,.12,1),tr(0,-8,i%2?8:-8,1.18),tr(0,0,i%2?5:-5)],{duration:420,delay:d});
-      s.sfx('pop',d+150);s.glit(52+i*95,310,10,.5,d+200)}
-    popIn(s,'q',2300);s.loop('q',[tr(0,0,-4),tr(0,0,5,1.1),tr(0,0,-4)],1200,2750);
-    s.loop('a',[tr(0,0,-2.5),tr(0,0,2.5),tr(0,0,-2.5)],2400,1000);
-    s.loop('a-in',[tr(),tr(0,5,0,1.02,.98),tr()],600,1000);
-    twinkle(s);
-  }};
-});
 
 /* =================== 5. two DJs =================== */
-add('koletzki',['ref_09'],()=>{
-  const armHand=(x,y,a,i)=>G(a,x,y+90,sticker(limb([[x,y+110],[x,y]],[30,18],i%2?PINK:'#8e96a6')+hand(x,y+4,(i%3-1)*10,1.05,i%3===1?'point':i%3?'fist':'open')));
-  const crowd=[[22,552],[78,574],[134,558],[256,558],[312,574],[368,550]].map((p,i)=>armHand(p[0],p[1],'h'+(i%2),i)).join('');
-  const art=V(ball(195,56,44)+sparks([[56,50,18],[326,60,14],[24,180,12],[370,190,16],[120,110,9],[270,30,10]]))+
-    pic('a','djs',195,540,420,440)+
-    V(crowd+word('drop',320,88,14,44,GOLD,INK,'DROP!'));
-  return{art,bg:rays(195,200,'#3d1453')+spot(20,60,130,'sp1')+spot(370,60,130,'sp2')+[[60,620],[340,560],[30,360],[360,300],[130,300],[260,330]].map((p,i)=>G('dot'+i%3,p[0],p[1],C(p[0],p[1],13,i%2?PINK:'#7ce0ff','opacity=".7"'))).join(''),go(s){
-    const beat=500;
-    s.A('ball',[tr(0,-420),tr(0,26),tr(0,-8),tr()],900);
-    slam(s,'a',150);
-    s.loop('a',[tr(0,0,-2),tr(0,-12,0),tr(0,0,2),tr(0,-12,0),tr(0,0,-2)],beat*2,1000);
-    s.loop('a-in',[tr(0,0,0,1.04,.95),tr(0,0,0,.99,1.01),tr(0,0,0,1.04,.95)],beat,1000);
-    s.loop('ball',[tr(0,0,-3),tr(0,0,3),tr(0,0,-3)],2000,900);
-    s.loop('spin',[tr(),tr(0,0,0,.93,1),tr()],1000,900);
-    s.loop('h0',[tr(0,44,-7),tr(0,0,4),tr(0,44,-7)],beat*2,500);s.loop('h1',[tr(0,0,6),tr(0,44,-5),tr(0,0,6)],beat*2,500);
-    for(let i=0;i<3;i++)s.loop('dot'+i,[{opacity:.15},{opacity:1},{opacity:.15}],1000,i*330);
-    popIn(s,'drop',900);s.loop('drop',[tr(0,0,-4),tr(0,0,5,1.15),tr(0,0,-4)],beat*2,1350);
-    s.shake(580,1.2);twinkle(s);for(let t=0;t<4;t++)s.sfx('hit',350+t*beat);s.sfx('crowd',900);s.glit(195,56,50,1.4,800);s.glit(195,500,30,1.2,1800);
-  }};
-});
 
 /* =================== 6. actor with ruff and paper crown =================== */
-add('eidinger',['ref_10'],ctx=>{
-  const disco=ctx.lineId==='ref_11',at=1750;
-  const curtain=(x,w)=>{let s=R(x,0,w,844,DRED);for(let i=x+8;i<x+w;i+=26)s+=R(i,0,11,844,RED);return s};
-  const stageBg=R(0,0,390,844,'#1a1014')+spot(195,-10,230,'sp1')+G('curL',0,0,curtain(-20,62))+G('curR',390,0,curtain(348,62));
-  const clubBg=R(0,0,390,844,'#171030')+rays(195,430,'#3b2378')+[[40,400],[350,330],[60,640],[340,620],[200,270],[370,520],[24,520],[120,740],[300,200]].map((p,i)=>G('dot'+i%3,p[0],p[1],C(p[0],p[1],18,['#ff1f8f','#7ce0ff','#ffd23e'][i%3],'opacity=".8"'))).join('');
-  const actor=extra=>hero('a','eidinger2',195,extra,0,0,'eidinger');
-  const art=V((disco?G('boom0',195,300,burst('spin0',195,300,196,GOLD,22))+burst('boom',195,300,210,PINK,22)+ball(48,70,42):burst('boom',195,300,196,GOLD,22))+
-      floor()+sparks([[34,150,16],[360,56,18],[26,430,12],[366,420,14],[330,500,10],[150,20,12]]))+
-    (disco?actor(hidden)+hero('b','lars_disco',195,'',545):actor())+
-    (disco?V(G('crown',195,110,crownShape(195,110,1.5),'opacity="0"')+word('w1',318,128,12,46,PINK,WHITE,'DISCO!')):
-      V(word('w1',330,120,14,46,WHITE,INK,'SEIN!')));
-  return{art,bg:disco?G('club',0,0,clubBg)+G('theatre',0,0,stageBg,'opacity="0"'):stageBg,go(s){
-    slam(s,'a',150);s.shake(570,1.2);s.A('curL',[tr(150),tr()],800);s.A('curR',[tr(-150),tr()],800);
-    s.sfx('hit',570);
-    if(!disco){
-      popIn(s,'boom',560);s.loop('boom',[tr(0,0,0),tr(0,0,16.4)],2400,1000,{easing:'linear'});
-      popIn(s,'w1',900);s.loop('w1',[tr(0,0,-5),tr(0,0,6,1.1),tr(0,0,-5)],1300,1350);
-      /* one huge theatrical gesture after the other: lean back, throw forward, hold */
-      s.loop('a',[tr(),k(.16,tr(-14,0,-7)),k(.3,tr(16,-6,8)),k(.62,tr(14,-4,7)),k(.8,tr(-3,0,-2)),tr()],2600,1100);
-      s.loop('a-in',[tr(),k(.16,tr(0,0,0,1.05,.94)),k(.3,tr(0,0,0,.95,1.07)),k(.4,tr(0,0,0,1.02,.98)),k(.5,tr()),tr()],2600,1100);
-      s.sfx('crowd',950);s.glit(330,110,40,1.1,900);s.glit(70,200,24,1,1900);
-      s.loop('sp1',[tr(0,0,-5),tr(0,0,5),tr(0,0,-5)],2800);
-    }else{
-      const beat=520;
-      /* theatre first ... */
-      s.A('theatre',[{opacity:1},{opacity:0}],{duration:160,delay:at});
-      popIn(s,'boom0',560);
-      s.A('boom0',[{opacity:1},{opacity:0}],{duration:1,delay:at,composite:'replace',fill:'forwards'});
-      /* ... he winds up, spins like a top ... */
-      s.A('a',[tr(),k(.14,tr(0,26,0,1.12,.86)),k(.3,tr(0,-20,0,-1,1.05)),k(.48,tr(0,-40,0,1,1.05)),k(.62,tr(0,-55,0,-1,1.08)),k(.76,tr(0,-60,0,1,1.08)),k(.88,tr(0,-60,0,-.6,1.12)),tr(0,-60,0,.05,1.2)],{duration:800,delay:at-800,easing:'linear',fill:'forwards'});
-      /* ... and comes out of the spin as the disco */
-      s.A('a',[{opacity:1},{opacity:0}],{duration:1,delay:at});
-      s.A('b',[{opacity:0},{opacity:1}],{duration:1,delay:at});
-      s.A('b',[tr(0,-60,0,.05,1.2),k(.25,tr(0,-70,0,-1.12,1.1)),k(.45,tr(0,-40,0,1.15,1.05)),k(.68,tr(0,20,0,1.2,.82)),k(.85,tr(0,-20,0,.96,1.05)),tr()],{duration:700,delay:at,fill:'none'});
-      popIn(s,'boom',at);s.loop('boom',[tr(0,0,0),tr(0,0,16.4)],1500,at+420,{easing:'linear'});
-      s.A('crown',[{opacity:0,transform:'none'},{opacity:1,transform:'none',offset:.01},{opacity:1,transform:'translate(-150px,-60px) rotate(-260deg) scale(1.2)',offset:.3},{opacity:1,transform:'translate(-280px,540px) rotate(-700deg)'}],{duration:1000,delay:at,easing:'ease-in'});
-      s.A('ball',[tr(0,-460),tr(0,-460),k(.6,tr(0,24)),tr()],{duration:600,delay:at-200});
-      s.loop('ball',[tr(0,0,-5),tr(0,0,5),tr(0,0,-5)],2100,at+500);s.loop('spin',[tr(),tr(0,0,0,.93,1),tr()],1000);
-      popIn(s,'w1',at+200);s.loop('w1',[tr(0,0,-6),tr(0,0,7,1.18),tr(0,0,-6)],beat*2,at+650);
-      s.loop('b',[tr(-14,0,-7),tr(0,-24,0),tr(14,0,7),tr(0,-24,0),tr(-14,0,-7)],beat*4,at+700);
-      s.loop('b-in',[tr(0,0,0,1.06,.93),tr(0,0,0,.97,1.04),tr(0,0,0,1.06,.93)],beat,at+700);
-      for(let i=0;i<3;i++)s.loop('dot'+i,[{opacity:.1,transform:'scale(.5)'},{opacity:1,transform:'scale(1.3)'},{opacity:.1,transform:'scale(.5)'}],beat*2,i*340);
-      s.shake(at,2);s.sfx('pop',at-700);s.sfx('riff',at);s.sfx('crowd',at+200);for(let t=1;t<4;t++)s.sfx('hit',at+t*beat);
-      s.glit(195,300,80,1.8,at);s.glit(48,70,40,1.2,at+350);
-    }
-    twinkle(s);
-  }};
-});
 
 /* ---------- her picture or a glitter silhouette with a crown ---------- */
 const herPic=ctx=>{for(const key of ['h14','h15','h18','h19','h05']){const u=ctx.img&&ctx.img(key);if(u)return u}return null};
 const crownShape=(x,y,sc)=>T(x,y,0,sc,B('-34,14! -40,-22! -20,-4! 0,-30! 20,-4! 40,-22! 34,14!',GOLD)+Ln('-32,4 32,4',3,'#c08a10')+C(-40,-22,6,PINK)+C(0,-30,7,PINK)+C(40,-22,6,PINK));
 
 /* =================== 7. theatre =================== */
-add('thalia',['ref_12','ref_13'],ctx=>{
+add('thalia',['ref_13'],ctx=>{
   const throne=ctx.lineId==='ref_13',pic=herPic(ctx);
   const fold=(x,w,dir)=>{let s=B(`${x},-10! ${x+w},-10! ${x+w},560! ${x},560!`,RED);for(let i=1;i<w/22;i++)s+=Ln(`${x+i*22},0 ${x+i*22+dir*5},250 ${x+i*22},548`,9,DRED);return s};
   const frame=fold(-60,100,-1)+fold(350,100,1);
