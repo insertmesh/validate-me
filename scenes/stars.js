@@ -73,7 +73,7 @@ function run(id,ctx,build){
   const L=ctx.layer,W=ctx.W,H=ctx.H,rm=!!ctx.rm,anims=[],timers=[];
   const text=String(ctx.text||'');
   const size=Math.round((text.length>75?25:text.length>48?28:text.length>24?33:44)*Math.min(1,W/390)*(H<720?.88:1));
-  const later=(ms,fn)=>timers.push(setTimeout(fn,ms));
+  const later=(ms,fn)=>timers.push(setTimeout(fn,ms*(rm?1:ctx.k||1)));
   const sc=build(ctx);
   const root=document.createElement('div');
   root.className='sc-'+id+'-root';
@@ -116,7 +116,7 @@ function run(id,ctx,build){
     im.removeEventListener('error',miss);const d=document.createElement('div');d.innerHTML=scoped(noPic);im.replaceWith(d.firstChild)}));
   q('bg').innerHTML=`<svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><g>${sc.bg||''}</g></svg>`;
 
-  const A=(name,kf,o)=>{if(rm)return;root.querySelectorAll(`[data-a="${name}"]`).forEach(el=>anims.push(el.animate(kf,Object.assign({fill:'both',easing:'ease-in-out'},typeof o==='number'?{duration:o}:o))))};
+  const A=(name,kf,o)=>{if(rm)return;root.querySelectorAll(`[data-a="${name}"]`).forEach(el=>anims.push(el.animate(kf,Object.assign({fill:'both',easing:'ease-in-out'},typeof o==='number'?{duration:o}:o))));if(ctx.k)anims.forEach(a=>{a.playbackRate=1/ctx.k})};
   const loop=(name,kf,dur,delay,o)=>A(name,kf,Object.assign({duration:dur,delay:delay||0,iterations:Infinity,fill:'none'},o||{}));
   const sfx=(n,ms)=>later(ms||0,()=>ctx.sfx&&ctx.sfx(n));
   /* x,y in drawing units */

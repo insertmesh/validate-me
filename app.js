@@ -3,6 +3,10 @@
 /* ---------- content and files ---------- */
 const packed=!!document.querySelector('meta[name="vm-packed"]'); /* website: the pictures are encrypted */
 let C=null,PACK=null,S=null;
+/* how much slower a scene runs so its big moment lands on the punchline of the recording */
+const FIT={odd_03:1.2,odd_07:1.3,odd_11:1.9,odd_12:2.2,odd_13:1.29,odd_21:1.2,odd_23:1.7,odd_25:1.2,odd_28:1.12,odd_29:2.3,
+  odd_34:2.2,odd_36:1.2,odd_38:1.35,odd_39:1.37,real_06:1.25,ref_01:1.75,ref_02:2.2,ref_03:2.4,ref_04:2.2,ref_05:1.5,ref_13:2.3,
+  ref_14:2.2,ref_15:2.3,ref_18:1.65,ref_19:1.3,ref_20:2.2,ref_23:1.6,ref_31:1.18,ref_33:1.27};
 /* the animation page (gallery.html) plays in this app: nothing is read from or written to the saved goals */
 const GALLERY=!packed&&new URLSearchParams(location.search).has('gallery');
 const IMG={},VOICES={};
@@ -716,13 +720,15 @@ function greet(delay){
   S.lastSeen=today();save();
 }
 
-let started=false;
+let started=false,wantStart=false;
 const drawings=[]; /* kept, so a scene never starts empty */
 function preloadDrawings(){
   for(const src of C.sceneImg||[]){const i=new Image();i.src=src;drawings.push(i)}
 }
 startBtn.addEventListener('click',()=>{
-  if(started||!C)return;started=true;
+  if(started)return;
+  if(!S){initAudio();wantStart=true;return} /* tapped while still loading: opens as soon as it can */
+  started=true;
   initAudio();preloadDrawings();SFX.rip(.55);SFX.chords(2);SFX.staple(.55);
   const hs=halves(start,fxlay);
   start.classList.add('hide');
@@ -1047,10 +1053,10 @@ const SCENE_SFX={
 function runScene(scene,c,entry){
   const layer=el('div','abs scene');layer.style.cssText='inset:0;overflow:hidden';c.appendChild(layer);
   const sig=SIG[(entry||{}).id]||SIG[scene.id];let own=false;const signature=()=>{if(sig&&!own&&layer.isConnected){own=true;playFx(sig);return true}return false};
-  if(sig)later(signature,2600); /* a scene without a hit still gets its own sound */
+  if(sig)later(signature,2600*(FIT[(entry||{}).id]||1)); /* a scene without a hit still gets its own sound */
   const f=$('#fan');if(f)f.style.visibility='hidden'; /* children's pictures are not behind a scene */
   try{
-    stopScene=scene.play({layer,W:phone.clientWidth,H:phone.clientHeight,lineId:entry.id||null,text:entry.text,rm:RM,
+    stopScene=scene.play({k:FIT[entry.id]||1,layer,W:phone.clientWidth,H:phone.clientHeight,lineId:entry.id||null,text:entry.text,rm:RM,
       img:k=>IMG[k]||null,glitter:(x,y,count,spread)=>burst(x,y,count||60,spread>10?spread:220*(spread||1),{short:true}), /* spread: factor, or pixels */
       sfx:name=>{if((name==='hit'||name==='riff')&&signature())return;if(SCENE_SFX[name])SCENE_SFX[name]()}});
     return true;
@@ -1170,7 +1176,7 @@ function celebrate(kind,entry){
     else{endScene();c.remove();stopVoice();SFX.stopRiff()}
   };
   closeCele=()=>{if(performance.now()-born>500)finish(false)};
-  Promise.all([playVoice(entry.id,300),new Promise(r=>later(r,HOLD-250))]).then(()=>finish(true));
+  Promise.all([playVoice(entry.id,300).then(()=>new Promise(r=>later(r,900))),new Promise(r=>later(r,HOLD-250))]).then(()=>finish(true));
 }
 
 /* ---------- end goal and presents ---------- */
@@ -1604,6 +1610,7 @@ async function boot(){
   showSound();buildWall();renderCards();buildStart();
   requestAnimationFrame(loop);
   if(GALLERY)openGallery();
+  else if(wantStart)startBtn.click();
 }
 /* the app can stay open for days on a phone: a new day brings its new small step */
 document.addEventListener('visibilitychange',()=>{

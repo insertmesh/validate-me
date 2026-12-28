@@ -31,7 +31,7 @@ function stage(ctx,id,o){
   const root=document.createElement('div');root.style.cssText=`position:absolute;inset:0;overflow:hidden;background:${o.bg}`;
   root.innerHTML=`<style>.${pre}txt{position:absolute;left:14px;right:14px;z-index:5;box-sizing:border-box;background:${o.tbg||WH};color:${o.tfg||K};border:4px solid ${K};outline:5px solid #fff;box-shadow:9px 11px 0 ${o.shadow||P};padding:10px 12px;text-align:center;font-family:Anton,Impact,sans-serif;text-transform:uppercase;line-height:1.16;letter-spacing:.3px;overflow-wrap:break-word}</style>`;
   L.appendChild(root);
-  const A=(node,frames,opt)=>{const a=node.animate(frames,opt);anims.push(a);return a};
+  const A=(node,frames,opt)=>{const a=node.animate(frames,opt);if(!rm&&ctx.k)a.playbackRate=1/ctx.k;anims.push(a);return a};
   const txt=document.createElement('div');txt.className=pre+'txt';txt.textContent=ctx.text;
   const len=ctx.text.length;txt.style.fontSize=(len<=40?38:len<=65?31:26)*Math.min(1,H/780,W/380)+'px';
   root.appendChild(txt);if(o.noText)txt.style.display='none';
@@ -54,8 +54,8 @@ function stage(ctx,id,o){
       if(steps[0][0]>0)fr.unshift({...fr[0],offset:0});
       (typeof sel==='string'?S.q(sel):[sel]).forEach(e=>rm?A(e,[{...fr[fr.length-1],offset:0},{...fr[fr.length-1],offset:1}],{duration:1,fill:'both'}):A(e,fr,{duration:end,fill:'both'}))},
     loop(sel,frames,d,delay=0,opt={}){if(rm)return;S.q(sel).forEach((e,i)=>A(e,frames.map(f=>typeof f==='string'?{transform:f}:f),{duration:d,delay:delay+i*(opt.stag||0),iterations:Infinity,direction:opt.alt===false?'normal':'alternate',easing:opt.ease||'ease-in-out'}))},
-    after(ms,fn){timers.push(setTimeout(fn,rm?Math.min(ms,60):ms))},
-    every(ms,fn){const t=setInterval(fn,ms);timers.push(t);return t},
+    after(ms,fn){timers.push(setTimeout(fn,rm?Math.min(ms,60):ms*(ctx.k||1)))},
+    every(ms,fn){const t=setInterval(fn,ms*(ctx.k||1));timers.push(t);return t},
     sfx(n){ctx.sfx&&ctx.sfx(n)},
     glit(x,y,c=60,sp=1){ctx.glitter&&ctx.glitter(ox+x*s,oy+y*s,c,sp)},
     twinkle(){S.loop('.tw',['scale(.35) rotate(0deg)','scale(1.15) rotate(25deg)'],900,0,{stag:170})},
@@ -214,7 +214,7 @@ add('doge','odd_23',{bg:'radial-gradient(circle at 50% 65%,#ffe566,#ffb300)',sha
   const word=(x,y,str,f,size=33)=>g('wd',x,y,tx(x,y,str,size,f,`stroke="${K}" stroke-width="7" paint-order="stroke" font-weight="bold"`,com));
   S.put(g('sun',195,330,Array.from({length:10},(_,i)=>`<path transform="rotate(${i*36} 195 330)" d="M195 330L140 -250H250Z" fill="#fff" opacity=".25"/>`).join(''))+
     g('dog',195,520,pic('m_shiba',5,70,380,430))+
-    word(92,70,'much wow',P)+word(290,104,'such woman',VI,30)+word(84,478,'very hot',RED,36)+word(318,500,'so crown',CY)+word(328,228,'wow',WH,42)+
+    word(92,70,'much wow',P)+word(290,104,'such woman',VI,30)+word(84,478,'very hot',RED,36)+word(318,500,'so sexy',CY)+word(328,228,'wow',WH,42)+
     g('el',195,180,big(195,44,'. . .',60,WH,10))+tw(40,200,18)+tw(350,340,14));
   S.tl('.dog',[[0,'translate(420px,0px) rotate(25deg)'],[550,'translate(-18px,0px) rotate(-5deg)'],[750,'']],'ease-out');
   S.q('.wd').forEach((e,i)=>{const t=700+i*300;S.tl(e,[[0,'scale(0)',0],[t,'scale(0) rotate(-20deg)',0],[t+160,'scale(1.2) rotate(6deg)',1],[t+260,`rotate(${i%2?5:-6}deg)`,1]])});

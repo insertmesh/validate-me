@@ -40,7 +40,7 @@ svg .${pre}art .bd *{stroke:#fff!important;stroke-width:17px!important;stroke-li
 .${pre}art .bd text{display:none}
 svg .${pre}art .bd .lm{stroke-width:var(--bw)!important}</style><div class="${pre}dots"></div>`;
   L.appendChild(root);
-  const A=(node,frames,opt)=>{const a=node.animate(frames,opt);anims.push(a);return a};
+  const A=(node,frames,opt)=>{const a=node.animate(frames,opt);if(!rm&&ctx.k)a.playbackRate=1/ctx.k;anims.push(a);return a};
   let txt=null,textBottom=0;
   if(!o.noText){
     txt=document.createElement('div');txt.className=pre+'txt';txt.textContent=ctx.text;
@@ -68,8 +68,8 @@ svg .${pre}art .bd .lm{stroke-width:var(--bw)!important}</style><div class="${pr
       (typeof sel==='string'?S.q(sel):[sel]).forEach(e=>rm?A(e,[{...fr[fr.length-1],offset:0},{...fr[fr.length-1],offset:1}],{duration:1,fill:'both'}):A(e,fr,{duration:end,fill:'both'}))},
     /* endless idle; o: d duration, delay, alt, ease, stag (ms per element) */
     loop(sel,frames,d,delay=0,opt={}){if(rm)return;(typeof sel==='string'?S.q(sel):[sel]).forEach((e,i)=>A(e,frames.map(f=>typeof f==='string'?{transform:f}:f),{duration:d,delay:delay+i*(opt.stag||0),iterations:Infinity,direction:opt.alt===false?'normal':'alternate',easing:opt.ease||'ease-in-out'}))},
-    after(ms,fn){timers.push(setTimeout(fn,rm?Math.min(ms,60):ms))},
-    every(ms,fn){timers.push(setInterval(fn,ms))},
+    after(ms,fn){timers.push(setTimeout(fn,rm?Math.min(ms,60):ms*(ctx.k||1)))},
+    every(ms,fn){timers.push(setInterval(fn,ms*(ctx.k||1)))},
     sfx(n){ctx.sfx&&ctx.sfx(n)},
     glit(x,y,c=60,sp=1){ctx.glitter&&ctx.glitter(ox+x*s,oy+y*s,c,sp)},
     twinkle(){S.loop('.tw',[{transform:'scale(.35) rotate(0deg)',opacity:.4},{transform:'scale(1.15) rotate(25deg)',opacity:1}],900,0,{stag:170})},
